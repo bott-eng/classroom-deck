@@ -455,8 +455,12 @@ const fmt=t=>t;
 /* half-day (early release) schedule */
 const HALF=[['morning','8:30','8:40'],['expect','8:40','8:43'],['write','8:43','9:10','8:40'],['read','9:10','9:40'],['mathwork','9:40','9:55'],['math','9:55','10:15'],['spec','10:15','10:50'],['read','10:55','11:25'],['lunch','11:25','11:55'],['end','11:55','12:00']];
 const isHalf=d=>{const o=store.get('sched:'+iso(d),'auto');return o==='half'||(o==='auto'&&EARLY.includes(iso(d)))};
+/* Wednesdays: no SS/Science, Word Origins at 1:30, Reading after it */
+const isWed=d=>{const o=store.get('sched:'+iso(d),'auto');return o==='wed'||(o==='auto'&&d.getDay()===3&&!EARLY.includes(iso(d)))};
 const mk=d=>({...d,sm:toMin(d.s),em:d.e?toMin(d.e):toMin(d.s)+15});
-function buildBlocks(){const t=new Date();if(isSchool(t)&&isHalf(t))return HALF.map(([id,a,z,l])=>{const d=DATA.find(x=>x.id===id);return mk({...d,s:a,e:z,lab:l,title:id==='end'?'Pack up · release at 12:00':d.title})});return DATA.map(mk)}
+function buildBlocks(){const t=new Date();if(isSchool(t)&&isHalf(t))return HALF.map(([id,a,z,l])=>{const d=DATA.find(x=>x.id===id);return mk({...d,s:a,e:z,lab:l,title:id==='end'?'Pack up · release at 12:00':d.title})});
+  if(isSchool(t)&&isWed(t)){const L=DATA.filter(d=>d.id!=='sss'&&d.id!=='word').map(d=>d.id==='read'?{...d,s:'1:55'}:d);L.splice(L.findIndex(d=>d.id==='read'),0,{...DATA.find(d=>d.id==='word'),s:'1:30',e:'1:55'});return L.map(mk)}
+  return DATA.map(mk)}
 let blocks=buildBlocks();
 const LOADDAY=iso(new Date());
 /* weekly plan, by date */
@@ -506,8 +510,8 @@ function slideHTML(b,i){
   if(b.special){const t=specialFor(new Date()),nx=nextSchoolDay();extra=`<p class="extra">Today: ${esc(t)}<span class="nexts"> · Next school day: ${esc(specialFor(nx))}</span></p><div class="row shift" style="margin:0 0 14px"><span>Rotation off after a day off?</span><button data-shift="-1">◀ Back a day</button><button data-shift="1">Ahead a day ▶</button></div>`}
   const steps=b.steps?get(b.id,'steps',b.steps):null;
   let ag='';
-  if(b.agenda){const D=dayInfo();extra=`${D.n?`<div class="daybadge">Day <b>${D.n}</b> of 180</div>`:`<div class="daybadge"><b>${esc(D.label)}</b></div>`}${D.n&&!D.today?'<span class="dnote">Next school day</span>':''}${D.n&&isHalf(planDay())?'<span class="er">Early release · 12:00</span>':''}${breakInfo()?`<span class="brk">${esc(breakInfo())}</span>`:''}<span class="editonly"><button data-dayoff="-1">−1 day</button><button data-dayoff="1">+1 day</button></span>`}
-  if(b.agenda){const P=planFor(planDay());const notes={};for(const k in NK)notes[k]=P[NK[k]]||'';const empty=!Object.values(notes).some(Boolean);ag=`<div class="agenda"><h3>Today’s agenda</h3><ul>${AG.map(a=>`<li><b>${esc(a==='SS/Science'?curAlt():a)}:</b> ${a==='Specialist'?esc(specialFor(new Date())):`<span data-e="note" data-n="${esc(a)}">${esc(notes[a]??'')}</span>`}</li>`).join('')}</ul></div>${empty?'<p class="sample">Nothing planned for today yet. Tap Plan week to fill in the agenda.</p>':''}`}
+  if(b.agenda){const D=dayInfo();extra=`${D.n?`<div class="daybadge">Day <b>${D.n}</b> of 180</div>`:`<div class="daybadge"><b>${esc(D.label)}</b></div>`}${D.n&&!D.today?'<span class="dnote">Next school day</span>':''}${D.n&&isHalf(planDay())?'<span class="er">Early release · 12:00</span>':''}${D.n&&isWed(planDay())?'<span class="er">Wednesday schedule</span>':''}${breakInfo()?`<span class="brk">${esc(breakInfo())}</span>`:''}<span class="editonly"><button data-dayoff="-1">−1 day</button><button data-dayoff="1">+1 day</button></span>`}
+  if(b.agenda){const P=planFor(planDay());const notes={};for(const k in NK)notes[k]=P[NK[k]]||'';const empty=!Object.values(notes).some(Boolean);ag=`<div class="agenda"><h3>Today’s agenda</h3><ul>${AG.filter(a=>!(a==='SS/Science'&&isWed(planDay()))).map(a=>`<li><b>${esc(a==='SS/Science'?curAlt():a)}:</b> ${a==='Specialist'?esc(specialFor(new Date())):`<span data-e="note" data-n="${esc(a)}">${esc(notes[a]??'')}</span>`}</li>`).join('')}</ul></div>${empty?'<p class="sample">Nothing planned for today yet. Tap Plan week to fill in the agenda.</p>':''}`}
   const ch=b.ch?{...b.ch,...get(b.id,'champs',{})}:null;
   const v=get(b.id,'voice',ch?ch.v:b.voice);
   const vb=`<div class="vchips">${VOICE.map((n,k)=>`<button data-v="${k}" class="${k===v?'on':''}" aria-pressed="${k===v}" title="${n}">${k===v?esc(n):k}</button>`).join('')}</div>`;
@@ -738,7 +742,7 @@ function checkWarn(){
   const t=new Date(),m=nowMin(),n=nowIndex(),b=blocks[n.i];let k='',txt='',clk='';
   if(warnOn&&isSchool(t)){
     if(n.state==='in'&&b.e&&!b.nowarn&&b.em-m<=2&&b.em-m>0){const nx=nextOf(n.i);k='w:'+b.id+iso(t);txt=`2 minutes left in ${name(b)} · Start cleaning up${nx?` · Next: ${name(nx)}`:''}`;clk=mmss(b.em-m)}
-    else if(n.state==='gap'){k='g:'+b.id+iso(t);txt=`Transition · Be ready for ${name(b)} in`;clk=mmss(b.sm-m)}
+    else if(n.state==='gap'&&b.sm-m<=10){k='g:'+b.id+iso(t);txt=`Transition · Be ready for ${name(b)} in`;clk=mmss(b.sm-m)}
   }
   if(!k||k===warnHide){warnEl.hidden=true;return}
   warnEl.dataset.k=k;$('#warnTxt').textContent=txt;$('#warnClock').textContent=clk;warnEl.hidden=false;
@@ -804,10 +808,10 @@ function weekStart(){const d=planDay();d.setDate(d.getDate()-((d.getDay()+6)%7)+
 function drawPlan(){const m=weekStart();const days=[0,1,2,3,4].map(k=>{const d=new Date(m);d.setDate(d.getDate()+k);return d});
   const f=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric'});$('#pweek').textContent=`${f(days[0])} – ${f(days[4])}`;
   $('#pbody').innerHTML=days.map(d=>{const k=iso(d),P=planFor(d),sch=isSchool(d)&&d>=FIRST&&d<=LAST;const n=sch?countBetween(FIRST,d)+1+store.get('dayOff',0):0;
-    const tags=!sch?'<span class="ptag">No school</span>':(isHalf(d)?'<span class="ptag">Early release</span>':'');
+    const tags=!sch?'<span class="ptag">No school</span>':(isHalf(d)?'<span class="ptag">Early release</span>':(isWed(d)?'<span class="ptag">Wednesday schedule</span>':''));
     const inp=f2=>`<input data-pd="${k}" data-pk="${f2}" value="${esc(P[f2]||'')}" ${sch?'':'disabled'} aria-label="${f2} ${k}">`;
     const so=store.get('sched:'+k,'auto');
-    return `<tr><td><b>${d.toLocaleDateString(undefined,{weekday:'short'})} ${f(d)}</b>${n?`<br><small>Day ${n} · ${esc(specialFor(d))}</small>`:''}<br>${tags}</td><td>${inp('math')}</td><td>${inp('reading')}</td><td>${inp('writing')}</td><td><select data-pd="${k}" data-pk="subj" ${sch?'':'disabled'} aria-label="Subject ${k}">${['Social Studies','Science'].map(o=>`<option ${(P.subj||curAlt())===o?'selected':''}>${o}</option>`).join('')}</select>${inp('sss')}</td><td><select data-ps="${k}" ${sch?'':'disabled'} aria-label="Schedule ${k}"><option value="auto" ${so==='auto'?'selected':''}>Auto${EARLY.includes(k)?' (half day)':''}</option><option value="regular" ${so==='regular'?'selected':''}>Regular</option><option value="half" ${so==='half'?'selected':''}>Half day</option></select></td></tr>`}).join('')}
+    return `<tr><td><b>${d.toLocaleDateString(undefined,{weekday:'short'})} ${f(d)}</b>${n?`<br><small>Day ${n} · ${esc(specialFor(d))}</small>`:''}<br>${tags}</td><td>${inp('math')}</td><td>${inp('reading')}</td><td>${inp('writing')}</td><td><select data-pd="${k}" data-pk="subj" ${sch?'':'disabled'} aria-label="Subject ${k}">${['Social Studies','Science'].map(o=>`<option ${(P.subj||curAlt())===o?'selected':''}>${o}</option>`).join('')}</select>${inp('sss')}</td><td><select data-ps="${k}" ${sch?'':'disabled'} aria-label="Schedule ${k}"><option value="auto" ${so==='auto'?'selected':''}>Auto${EARLY.includes(k)?' (half day)':d.getDay()===3?' (Wednesday)':''}</option><option value="regular" ${so==='regular'?'selected':''}>Regular</option><option value="wed" ${so==='wed'?'selected':''}>Wednesday</option><option value="half" ${so==='half'?'selected':''}>Half day</option></select></td></tr>`}).join('')}
 $('#plan').onclick=()=>{pweek=0;$('#planner').hidden=false;drawPlan();drawRem();bkShowInfo()};
 $('#pclose').onclick=()=>{$('#planner').hidden=true;blocks=buildBlocks();render();const i=nowIndex().i;cur=i;deck.scrollTo({left:i*deck.clientWidth});last=-1;onSlide()};
 $('#planner').addEventListener('click',e=>{const w=e.target.closest('[data-pw]');if(w){pweek=+w.dataset.pw===0?0:pweek+ +w.dataset.pw;drawPlan()}});
