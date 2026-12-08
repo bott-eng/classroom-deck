@@ -295,12 +295,26 @@ h2{margin:0 0 clamp(12px,2vh,24px);font:900 clamp(38px,5vw,92px)/1.02 Archivo,sa
 .stage:fullscreen .stbar:hover,.stage:fullscreen .stbar:focus-within{opacity:1}
 .stage:fullscreen .stbar b{display:none}
 .stage:fullscreen .stframe{grid-row:1/3;border:0;border-radius:0}
+.stage.keepside{right:calc(clamp(220px,19vw,300px) + clamp(18px,3.5vw,64px) + 8px)}
+.wgrid{display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,19vw,300px);gap:clamp(14px,2vw,32px);align-items:start}
+.probs{margin:0;padding:0;list-style:none;counter-reset:p;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2vh,22px) clamp(14px,2vw,32px)}
+.probs li{counter-increment:p;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;background:var(--bg);border:3px solid var(--ink);border-radius:14px;padding:clamp(10px,1.4vw,20px);font-size:clamp(20px,2vw,36px);font-weight:500;line-height:1.2;min-height:clamp(80px,14vh,180px)}
+.probs li::before{content:counter(p);display:grid;place-items:center;width:1.4em;height:1.4em;border-radius:50%;background:var(--ink);color:var(--bg);font:900 .7em Archivo,sans-serif}
+.wside{border:3px solid var(--ink);border-radius:14px;background:var(--bg);padding:14px 16px}
+.wside h3{margin:0 0 8px;font:900 clamp(20px,1.7vw,30px) Archivo,sans-serif}
+.wvl{display:block;font-weight:700;font-size:14px;color:var(--mute)}
+.wside .vchips button{min-height:36px;min-width:36px;padding:0 8px;font-size:14px}
+.wexp{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:12px}
+.wexp li{position:relative;padding-left:1.1em;font-size:clamp(15px,1.25vw,21px);font-weight:500;line-height:1.25}
+.wexp li::before{content:"";position:absolute;left:0;top:.42em;width:.5em;height:.5em;border-radius:50%;background:var(--ink)}
+@media(max-width:1100px){.probs{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.wgrid{grid-template-columns:minmax(0,1fr)}}
 .rail{display:flex;overflow-x:auto;overflow-y:hidden;min-height:60px;border-top:3px solid var(--ink)}
 .rail button{flex:1 0 auto;border:0;border-right:2px solid var(--line);border-radius:0;min-height:58px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:6px 14px;font-weight:500;font-size:14px;line-height:1.2}
 .rail button b{font-weight:700;font-size:15px;white-space:nowrap}
 .rail button.cur{background:var(--ink);color:var(--bg)}
 .rail button.now::after{content:"now";font-size:12px;font-weight:700;border:1.5px solid currentColor;border-radius:99px;padding:0 6px;margin-top:2px}
-@media(max-width:900px){.app{height:auto}.main{grid-template-columns:minmax(0,1fr)}.side{border-left:0;border-top:3px solid var(--ink)}.slide{overflow:visible}.stage{position:fixed;z-index:30}}
+@media(max-width:900px){.app{height:auto}.main{grid-template-columns:minmax(0,1fr)}.side{border-left:0;border-top:3px solid var(--ink)}.slide{overflow:visible}.stage{position:fixed;z-index:30}.stage.keepside{right:0}}
 @media(max-width:600px){.top{gap:10px}.nav button{padding:0 12px}.clock{font-size:34px}}
 @media(prefers-reduced-motion:reduce){.pop{animation:none}.sw{transition:none}.timer.done .tdig{animation:none}.bar i{transition:none}}
 .nsec{border-top:2px solid var(--line);padding:16px 0}
@@ -366,7 +380,7 @@ h2{margin:0 0 clamp(12px,2vh,24px);font:900 clamp(38px,5vw,92px)/1.02 Archivo,sa
   <div id="rlist"></div></div>
   <div class="rsec"><div class="phead"><h2>Look</h2><div class="btns"><button data-theme-pick="winter">Winter</button><button data-theme-pick="classic">Black &amp; white</button></div></div><p class="sample" style="margin-top:0">Switch back to black and white whenever winter is over.</p></div>
   <div class="rsec"><div class="phead"><h2>Backup &amp; restore</h2></div>
-  <p class="sample" style="margin-top:0">Your plan, reminders, edits, video and slide links, and settings are saved only in this browser. Make a backup code and keep it somewhere safe (email it to yourself or paste it in a Google Doc). Paste it here on any computer to bring everything back. Video files and Word Origins slides you added by hand are not included; add those again.</p>
+  <p class="sample" style="margin-top:0">Your plan, reminders, edits, video and slide links, and settings are saved only in this browser. Make a backup code and keep it somewhere safe (email it to yourself or paste it in a Google Doc). Paste it here on any computer to bring everything back. Video files you added by hand are not included; add those again.</p>
   <div class="bk"><div><h3>Make a backup</h3><div class="btns"><button id="bkMake" class="on">Make backup code</button><button id="bkCopy" disabled>Copy</button></div><textarea id="bkOut" readonly rows="4" aria-label="Backup code" placeholder="Your backup code will appear here"></textarea><p id="bkInfo" class="sample"></p></div>
   <div><h3>Restore</h3><textarea id="bkIn" rows="4" aria-label="Paste backup code" placeholder="Paste a backup code here"></textarea><div class="btns"><button id="bkRestore">Restore from code</button></div><p id="bkMsg" class="sample" aria-live="polite"></p></div></div></div>
   </div></div>
@@ -384,10 +398,13 @@ const DATA=[
  {id:'morning',s:'8:30',e:'8:40',rail:'Morning',title:'Good morning!',voice:1,steps:['Backpack on the hook','Lunch in the bucket','Sharpen your pencils','Copy the agenda','Be prepared for the day'],agenda:true},
  {id:'expect',s:'8:40',e:'8:43',lab:'8:40',wt:'8:40',rail:'Expectations',title:'Class Expectations',voice:0,nowarn:true,steps:['Ask to use the bathroom','Raise your hand to contribute','Don’t talk over lessons','No pencil sharpening during class','Be kind and courteous to others']},
  {id:'sss',sup:['Textbook','Note catcher'],s:'8:43',lab:'8:40',e:'9:15',rail:'SS / Science',title:'',alt:true,ch:C('Quiet talk with your table group','Ask your group first, then raise your hand','Read, discuss, and record in your notebook','Stay with your group; get supplies only when asked','Everyone shares an idea','Your group answers the focus question',2)},
- {id:'word',sup:['Word Origins booklet'],s:'9:15',e:'9:40',rail:'Word Origins',title:'Word Origins',wo:true,ch:C('Whisper only during partner share','Raise your hand','Learn today’s root and find words that use it','Stay in your seat','Write in your notebook the whole time','You can explain what the root means',1)},
+ {id:'word',sup:['Word Origins booklet'],s:'9:15',e:'9:40',rail:'Word Origins',title:'Word Origins',ch:C('Whisper only during partner share','Raise your hand','Learn today’s root and find words that use it','Stay in your seat','Write in your notebook the whole time','You can explain what the root means',1)},
  {id:'spec',s:'9:40',e:'10:16',rail:'Specialist',title:'Specialist',special:true,ch:C('Silent in the hallway','Wait until we arrive, then ask the teacher','Line up and walk to specialist','Walk in line order, hands to yourself','Eyes forward, ready to go','We arrive quietly and on time',0)},
  {id:'facts',sup:['Math notebook'],s:'10:20',e:'10:25',rail:'Math Facts',title:'Math Facts',facts:true},
  {id:'math',sup:['Math notebook'],s:'10:25',e:'11:15',rail:'Math',title:'Math',done:['Complete your exit ticket','Check answers with the answer key up front','Fix answers in your notebook, attach to your sheet. Show your work!','Work on assignments in 99Math or Prodigy'],ch:C('Whisper during partner practice only','Ask three before me, then raise your hand','Warm-up, mini lesson, then practice','Stay in your seat unless the teacher says','Show your work for every problem','You finish the practice and check it',1)},
+ {id:'mathwork',sup:['Math notebook','Pencil'],s:'10:25',e:'11:15',rail:'Math Work',title:'Math Work Time',work:true,extra:true,voice:0,
+  probs:['Solve 2,346 \u00d7 7','Find 1,248 \u00f7 6','A class reads 125 pages a day. How many pages in 8 days?','Round 4,682 to the nearest hundred, then add 1,350'],
+  exp:['Voice level 0','Work at your desk or the front carpet','Math notes open, show every step','Stuck? Check your notes, then raise a quiet hand','Finished? Check your work, then 99Math or Prodigy']},
  {id:'write',sup:['Writing notebook','Graphic organizers'],s:'11:15',e:'12:00',rail:'Writing',title:'Writing',ch:C('Silent writing time','Reread the anchor chart, then raise your hand','Write in your writing folder','Stay at your writing spot','Pencil moving the whole time','You add to your piece today',0)},
  {id:'sel',s:'12:10',e:'12:18',rail:'SEL',title:'SEL',ch:C('One speaker at a time','Raise a quiet hand','Circle discussion','Sit in the circle, stay in your spot','Share or pass, and listen','Everyone feels heard',1)},
  {id:'lunch',s:'12:18',e:'1:10',rail:'Recess & Lunch',title:'Recess & Lunch',ch:C('Silent in line','Ask the teacher before we leave','Clean up, get your lunch, line up','Walk in line order','Ready with your lunch in hand','We leave the room clean and on time',0)},
@@ -423,7 +440,7 @@ const store={get(k,d){try{const v=localStorage.getItem('dd:'+k);return v===null?
 const toMin=t=>{const[h,m]=t.split(':').map(Number);return (h<7?h+12:h)*60+m};
 const fmt=t=>t;
 /* half-day (early release) schedule */
-const HALF=[['morning','8:30','8:40'],['expect','8:40','8:43'],['write','8:43','9:10','8:40'],['read','9:10','9:40'],['math','9:40','10:15'],['spec','10:15','10:50'],['read','10:55','11:25'],['lunch','11:25','11:55'],['end','11:55','12:00']];
+const HALF=[['morning','8:30','8:40'],['expect','8:40','8:43'],['write','8:43','9:10','8:40'],['read','9:10','9:40'],['math','9:40','10:15'],['mathwork','9:40','10:15'],['spec','10:15','10:50'],['read','10:55','11:25'],['lunch','11:25','11:55'],['end','11:55','12:00']];
 const isHalf=d=>{const o=store.get('sched:'+iso(d),'auto');return o==='half'||(o==='auto'&&EARLY.includes(iso(d)))};
 const mk=d=>({...d,sm:toMin(d.s),em:d.e?toMin(d.e):toMin(d.s)+15});
 function buildBlocks(){const t=new Date();if(isSchool(t)&&isHalf(t))return HALF.map(([id,a,z,l])=>{const d=DATA.find(x=>x.id===id);return mk({...d,s:a,e:z,lab:l,title:id==='end'?'Pack up · release at 12:00':d.title})});return DATA.map(mk)}
@@ -467,7 +484,7 @@ function slideHTML(b,i){
    <div class="seg"><span>Show</span>${sb('mode','flash','Flash')}${sb('mode','sheet','Sheet')}</div>
    <div class="seg"><span>Facts</span>${sb('op','x','×')}${sb('op','d','÷')}${sb('op','mix','Mix')}</div>
    <div class="seg"><span>Focus</span><select id="ffocus" aria-label="Focus fact">${['all',2,3,4,5,6,7,8,9,10,11,12].map(n=>`<option value="${n}" ${String(F.focus)===String(n)?'selected':''}>${n==='all'?'All (2–12)':n+'s'}</option>`).join('')}</select></div>
-   ${F.mode==='flash'?`<div class="seg"><span>Speed</span>${sb('speed',3,'3 s')}${sb('speed',5,'5 s')}${sb('speed',8,'8 s')}</div>`:''}
+   ${F.mode==='flash'?`<div class="seg"><span>Speed</span>${sb('speed',1,'1 s')}${sb('speed',3,'3 s')}${sb('speed',5,'5 s')}${sb('speed',8,'8 s')}</div><div class="seg"><span>Answer</span>${sb('always','off','After')}${sb('always','on','Always showing')}</div>`:''}
    <div class="seg"><button data-f="new:1">New set</button></div>
   </div><div id="fview"></div></div></section>`}
   const t=b.alt?(curAlt()):get(b.id,'title',b.title);
@@ -481,6 +498,10 @@ function slideHTML(b,i){
   const ch=b.ch?{...b.ch,...get(b.id,'champs',{})}:null;
   const v=get(b.id,'voice',ch?ch.v:b.voice);
   const vb=`<div class="vchips">${VOICE.map((n,k)=>`<button data-v="${k}" class="${k===v?'on':''}" aria-pressed="${k===v}" title="${n}">${k===v?esc(n):k}</button>`).join('')}</div>`;
+  if(b.work){const probs=get(b.id,'probs',b.probs),exp=get(b.id,'exp',b.exp);
+   return `<section class="slide" data-i="${i}" aria-label="${esc(b.rail)}"><div class="spine marble" style="background-image:${marbleURL}"></div><div class="page work"><p class="when">${b.lab||b.s} \u2013 ${b.e}</p>
+   <div class="wgrid"><div class="wmain"><h2 data-e="title">${esc(t)}</h2><ol class="probs" data-e="probs">${probs.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${probs===b.probs?'<p class="sample">These problems are samples. Tap Edit text to put up today\u2019s problems.</p>':''}</div>
+   <aside class="wside"><h3>Expectations</h3><span class="wvl">Voice level</span>${vb}<ul class="wexp" data-e="exp">${exp.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></aside></div></div></section>`}
   const CH=[['c','Conversation'],['h','Help'],['a','Activity'],['m','Movement'],['p','Participation'],['s','Success']];
   const champs=ch?`<div class="champs${b.wo?' wochamps':''}">${CH.map(([k,w])=>`<div class="cc"><b class="cl">${w[0]}</b><div><span class="cw">${w}</span>${k==='c'?vb:''}<span class="ct" data-e="ch" data-k="${k}">${esc(ch[k])}</span></div></div>`).join('')}</div>`:'';
   return `<section class="slide" data-i="${i}" aria-label="${esc(b.rail)}"><div class="spine marble" style="background-image:${marbleURL}"></div><div class="page${b.done||b.novel||b.wo?' tight':''}${b.agenda?' morn':''}${b.wo?' wo':''}">
@@ -538,7 +559,8 @@ let editing=false;
 $('#edit').onclick=()=>{editing=!editing;setTimeout(drawSup);$('#edit').textContent=editing?'Done editing':'Edit text';$('#edit').classList.toggle('on',editing);if(!editing)rerenderKeep();else{deck.classList.add('editing');deck.querySelectorAll('[data-e]').forEach(el=>el.contentEditable='true')}};
 deck.addEventListener('input',e=>{
   const el=e.target.closest('[data-e]');if(!el)return;const b=blocks[+el.closest('.slide').dataset.i];const k=el.dataset.e;
-  if(k==='done')put(b.id,'done',[...el.querySelectorAll('li')].map(li=>li.textContent.trim()).filter(Boolean));
+  if(k==='probs'||k==='exp')put(b.id,k,[...el.querySelectorAll('li')].map(li=>li.textContent.trim()).filter(Boolean));
+  else if(k==='done')put(b.id,'done',[...el.querySelectorAll('li')].map(li=>li.textContent.trim()).filter(Boolean));
   else if(k==='steps')put(b.id,'steps',[...el.querySelectorAll('li')].map(li=>li.textContent.trim()).filter(Boolean));
   else if(k==='ch'){const c=get(b.id,'champs',{});c[el.dataset.k]=el.textContent.trim();put(b.id,'champs',c)}
   else if(k==='note'){setPlan(planDay(),NK[el.dataset.n],el.textContent.trim())}
@@ -548,7 +570,8 @@ $('#room').contentEditable='true';$('#room').textContent=store.get('room','Our C
 
 /* clock and schedule */
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60};
-function nowIndex(){const m=nowMin();for(let i=0;i<blocks.length;i++){const b=blocks[i];if(m>=b.sm&&m<b.em)return{i,state:'in'}}const n=blocks.findIndex(b=>b.sm>m);return n===-1?{i:blocks.length-1,state:'after'}:{i:n,state:n===0?'before':'gap'}}
+const nextOf=i=>{for(let j=i+1;j<blocks.length;j++)if(!blocks[j].extra)return blocks[j]};
+function nowIndex(){const m=nowMin();for(let i=0;i<blocks.length;i++){const b=blocks[i];if(!b.extra&&m>=b.sm&&m<b.em)return{i,state:'in'}}const n=blocks.findIndex(b=>!b.extra&&b.sm>m);return n===-1?{i:blocks.length-1,state:'after'}:{i:n,state:n===0?'before':'gap'}}
 function markRail(){const n=nowIndex();rail.querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('cur',i===cur);b.classList.toggle('now',i===n.i&&n.state==='in')});const c=rail.children[cur];if(c)c.scrollIntoView({block:'nearest',inline:'nearest'})}
 const name=b=>b.alt?curAlt():get(b.id,'title',b.title);
 function tick(){
@@ -556,8 +579,8 @@ function tick(){
   const d=new Date();let h=d.getHours()%12||12;$('#clock').textContent=`${h}:${String(d.getMinutes()).padStart(2,'0')}`;
   $('#date').textContent=d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
   const n=nowIndex(),b=blocks[n.i],m=nowMin();let s='';
-  if(n.state==='in'&&b.nowarn){const nx=blocks[n.i+1];s=`<b>${esc(name(b))}</b>${nx?` · Next: ${esc(name(nx))}`:''}`}
-  else if(n.state==='in'&&b.e){const left=Math.ceil(b.em-m);const nx=blocks[n.i+1];s=`<b>${esc(name(b))}</b> · ${left} min left${nx?` · Next: ${esc(name(nx))} at ${nx.lab||nx.s}`:''}`}
+  if(n.state==='in'&&b.nowarn){const nx=nextOf(n.i);s=`<b>${esc(name(b))}</b>${nx?` · Next: ${esc(name(nx))}`:''}`}
+  else if(n.state==='in'&&b.e){const left=Math.ceil(b.em-m);const nx=nextOf(n.i);s=`<b>${esc(name(b))}</b> · ${left} min left${nx?` · Next: ${esc(name(nx))} at ${nx.lab||nx.s}`:''}`}
   else if(n.state==='in')s=`<b>${esc(name(b))}</b>`;
   else if(n.state==='after')s='School day is over';
   else s=`Next: <b>${esc(name(b))}</b> at ${b.lab||b.s} · starts in ${Math.ceil(b.sm-m)} min`;
@@ -635,7 +658,7 @@ function openStage({src,href,file,title,k}){
   if(file){vurlObj=URL.createObjectURL(file);const v=document.createElement('video');v.controls=true;v.autoplay=true;v.playsInline=true;v.src=vurlObj;stFrame.appendChild(v);$('#stOpen').hidden=true}
   else if(k==='YouTube'&&location.protocol==='file:'){const d=document.createElement('div');d.className='stmsg';d.innerHTML=`<h3>YouTube can’t play here yet</h3><p>This deck is open straight from your computer (the address bar starts with <b>file://</b>). YouTube only plays inside a deck that is on a web address. Put the deck online with Netlify Drop and this video will play right here.</p><a class="stgo" href="${esc(href)}" target="_blank" rel="noopener">Watch on YouTube ↗</a>`;stFrame.appendChild(d);$('#stOpen').hidden=true}
   else{const f=document.createElement('iframe');f.src=src;f.title=title||'Embedded media';f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';stFrame.appendChild(f);const a=$('#stOpen');a.href=href||src;a.textContent=k==='YouTube'?'Not playing? Watch on YouTube ↗':'Open in new tab ↗';a.hidden=false}
-  stage.hidden=false;$('#stClose').focus()}
+  stage.classList.toggle('keepside',!!blocks[cur].work);stage.hidden=false;$('#stClose').focus()}
 function closeStage(quiet){if(stage.hidden&&!quiet)return;stFrame.textContent='';if(vurlObj){URL.revokeObjectURL(vurlObj);vurlObj=null}stage.hidden=true;if(document.fullscreenElement===stage)document.exitFullscreen().catch(()=>{})}
 $('#stClose').onclick=()=>closeStage();
 $('#stFull').onclick=async()=>{try{if(document.fullscreenElement===stage)await document.exitFullscreen();else await stage.requestFullscreen()}catch(e){$('#stFull').textContent='Not allowed here'}};
@@ -643,24 +666,27 @@ document.addEventListener('fullscreenchange',()=>{$('#stFull').textContent=docum
 if(location.protocol==='file:')vmsg('Heads up: YouTube won’t play when this file is opened straight from your computer. Put it on a web address (see the note that came with it) and videos will play. Google Slides work either way.',true);
 
 /* math facts: 20 a day, same set all day unless New set */
-const fs={mode:store.get('fmode','flash'),op:store.get('fop','mix'),focus:store.get('ffocus','all'),speed:store.get('fspeed',5),i:0,ans:false,run:false,set:[]};
+const fs={mode:store.get('fmode','flash'),op:store.get('fop','mix'),focus:store.get('ffocus','all'),speed:store.get('fspeed',5),always:store.get('falways','off'),i:0,ans:false,run:false,set:[]};
 function genFacts(){const d=new Date();const key=`${d.getFullYear()}${d.getMonth()}${d.getDate()}`;const bump=store.get('fbump:'+key,0);let r=(+key*31+bump*977+7)%2147483646+1;const R=()=>(r=r*16807%2147483647)/2147483647;const out=[];
   for(let k=0;k<20;k++){const a=fs.focus==='all'?2+Math.floor(R()*11):+fs.focus;const b=1+Math.floor(R()*12);const div=fs.op==='d'||(fs.op==='mix'&&R()<.5);const[x,y]=R()<.5?[a,b]:[b,a];
    out.push(div?{q:`${x*y} ÷ ${x}`,a:y}:{q:`${x} × ${y}`,a:x*y})}
   fs.set=out;fs.i=0;fs.ans=false}
 let ft=null;
 function stopFlash(){fs.run=false;clearTimeout(ft)}
-function flashStep(){if(!fs.run)return;if(!fs.ans){fs.ans=true;drawFacts();ft=setTimeout(flashStep,1500)}else{if(fs.i>=fs.set.length-1){stopFlash();drawFacts();return}fs.i++;fs.ans=false;drawFacts();ft=setTimeout(flashStep,fs.speed*1000)}}
+function flashStep(){if(!fs.run)return;const al=fs.always==='on';
+  if(!al&&!fs.ans){fs.ans=true;drawFacts();ft=setTimeout(flashStep,Math.min(1.5,fs.speed)*1000);return}
+  if(fs.i>=fs.set.length-1){stopFlash();fs.ans=true;drawFacts();return}
+  fs.i++;fs.ans=false;drawFacts();ft=setTimeout(flashStep,fs.speed*1000)}
 function drawFacts(){const v=document.getElementById('fview');if(!v)return;const f=fs.set[fs.i];
-  if(fs.mode==='flash')v.innerHTML=`<div class="flash"><div class="fq">${esc(f.q)}</div><div class="fa ${fs.ans?'':'hide'}">= ${esc(f.a)}</div>
-   <div class="fbar"><b>${fs.i+1} / ${fs.set.length}</b><button data-fx="prev">◀</button><button data-fx="go" class="on">${fs.run?'Pause':fs.i===fs.set.length-1&&fs.ans?'Restart':'Start'}</button><button data-fx="ans">${fs.ans?'Hide':'Show'} answer</button><button data-fx="next">▶</button></div></div>`;
+  if(fs.mode==='flash')v.innerHTML=`<div class="flash"><div class="fq">${esc(f.q)}</div><div class="fa ${fs.ans||fs.always==='on'?'':'hide'}">= ${esc(f.a)}</div>
+   <div class="fbar"><b>${fs.i+1} / ${fs.set.length}</b><button data-fx="prev">◀</button><button data-fx="go" class="on">${fs.run?'Pause':fs.i===fs.set.length-1&&fs.ans?'Restart':'Start'}</button>${fs.always==='on'?'':`<button data-fx="ans">${fs.ans?'Hide':'Show'} answer</button>`}<button data-fx="next">▶</button></div></div>`;
   else v.innerHTML=`<ol class="sheet ${fs.ans?'show':''}">${fs.set.map((f,k)=>`<li><small>${k+1}.</small>${esc(f.q)} = <span class="ans">${esc(f.a)}</span></li>`).join('')}</ol><div class="row"><button data-fx="ans" class="on">${fs.ans?'Hide':'Show'} answers</button></div>`}
 genFacts();
 deck.addEventListener('click',e=>{
   const f=e.target.closest('[data-f]');if(f){const[k,v]=f.dataset.f.split(':');stopFlash();
     if(k==='new'){const d=new Date();const key='fbump:'+`${d.getFullYear()}${d.getMonth()}${d.getDate()}`;store.set(key,store.get(key,0)+1)}
     else{fs[k]=k==='speed'?+v:v;store.set('f'+k,fs[k])}
-    if(k!=='speed'&&k!=='mode')genFacts();fs.ans=false;rerenderKeep();return}
+    if(k!=='speed'&&k!=='mode'&&k!=='always')genFacts();fs.ans=false;rerenderKeep();return}
   const x=e.target.closest('[data-fx]');if(!x)return;const a=x.dataset.fx;
   if(a==='go'){if(fs.run)stopFlash();else{if(fs.i===fs.set.length-1&&fs.ans){fs.i=0;fs.ans=false}fs.run=true;fs.ans=false;drawFacts();ft=setTimeout(flashStep,fs.speed*1000)}}
   if(a==='ans'){fs.ans=!fs.ans}
@@ -698,7 +724,7 @@ const mmss=x=>{x=Math.max(0,Math.ceil(x*60));return `${Math.floor(x/60)}:${Strin
 function checkWarn(){
   const t=new Date(),m=nowMin(),n=nowIndex(),b=blocks[n.i];let k='',txt='',clk='';
   if(warnOn&&isSchool(t)){
-    if(n.state==='in'&&b.e&&!b.nowarn&&b.em-m<=2&&b.em-m>0){const nx=blocks[n.i+1];k='w:'+b.id+iso(t);txt=`2 minutes left in ${name(b)} · Start cleaning up${nx?` · Next: ${name(nx)}`:''}`;clk=mmss(b.em-m)}
+    if(n.state==='in'&&b.e&&!b.nowarn&&b.em-m<=2&&b.em-m>0){const nx=nextOf(n.i);k='w:'+b.id+iso(t);txt=`2 minutes left in ${name(b)} · Start cleaning up${nx?` · Next: ${name(nx)}`:''}`;clk=mmss(b.em-m)}
     else if(n.state==='gap'){k='g:'+b.id+iso(t);txt=`Transition · Be ready for ${name(b)} in`;clk=mmss(b.sm-m)}
   }
   if(!k||k===warnHide){warnEl.hidden=true;return}
