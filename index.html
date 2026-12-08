@@ -285,6 +285,7 @@ h2{margin:0 0 clamp(12px,2vh,24px);font:900 clamp(38px,5vw,92px)/1.02 Archivo,sa
 .stbar button,.stbar a{min-height:40px;font-size:15px}
 .stbar a{display:inline-flex;align-items:center;padding:0 14px;border:2px solid var(--ink);border-radius:10px;color:inherit;text-decoration:none;font-weight:700}
 .stframe{position:relative;border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:#000}
+.stframe img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
 .stframe iframe,.stframe video{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000}
 .stmsg{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:6px;padding:24px;text-align:center;background:var(--bg);color:var(--ink)}
 .stmsg h3{margin:0;font:900 clamp(26px,2.6vw,44px) Archivo,sans-serif}
@@ -309,6 +310,18 @@ h2{margin:0 0 clamp(12px,2vh,24px);font:900 clamp(38px,5vw,92px)/1.02 Archivo,sa
 .wexp li::before{content:"";position:absolute;left:0;top:.42em;width:.5em;height:.5em;border-radius:50%;background:var(--ink)}
 @media(max-width:1100px){.probs{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.wgrid{grid-template-columns:minmax(0,1fr)}}
+.page.blank{background:var(--bg)!important;display:grid;grid-template-columns:clamp(250px,24vw,360px) minmax(0,1fr);gap:0;padding:clamp(14px,2vw,28px) 0 clamp(14px,2vw,28px) clamp(14px,2vw,28px)}
+.blank .wside{align-self:start}
+.blank .wside h2{font-size:clamp(28px,2.6vw,46px);margin:4px 0 14px}
+.blank .board{background:#fff;min-height:200px}
+.workside .tdig{font-size:clamp(72px,7.5vw,140px)}
+.shotv{position:relative;border:3px solid var(--ink);border-radius:12px;background:#fff;overflow:hidden;height:min(calc(100vh - 430px),55vw);min-height:220px}
+.shotv img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.shotadd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:10px;background:var(--bg);font-size:15px;color:var(--mute)}
+.shotadd button{min-height:40px;font-size:15px}
+.shotpage.hasdeck h2{font-size:clamp(26px,2.4vw,40px);margin-bottom:8px}
+.shotpage.hasdeck .wochamps,.shotpage.hasdeck .done{display:none}
+@media(max-width:700px){.page.blank{grid-template-columns:minmax(0,1fr);padding-right:clamp(14px,2vw,28px)}.blank .board{min-height:50vh}}
 .rail{display:flex;overflow-x:auto;overflow-y:hidden;min-height:60px;border-top:3px solid var(--ink)}
 .rail button{flex:1 0 auto;border:0;border-right:2px solid var(--line);border-radius:0;min-height:58px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:6px 14px;font-weight:500;font-size:14px;line-height:1.2}
 .rail button b{font-weight:700;font-size:15px;white-space:nowrap}
@@ -401,10 +414,10 @@ const DATA=[
  {id:'word',sup:['Word Origins booklet'],s:'9:15',e:'9:40',rail:'Word Origins',title:'Word Origins',ch:C('Whisper only during partner share','Raise your hand','Learn today’s root and find words that use it','Stay in your seat','Write in your notebook the whole time','You can explain what the root means',1)},
  {id:'spec',s:'9:40',e:'10:16',rail:'Specialist',title:'Specialist',special:true,ch:C('Silent in the hallway','Wait until we arrive, then ask the teacher','Line up and walk to specialist','Walk in line order, hands to yourself','Eyes forward, ready to go','We arrive quietly and on time',0)},
  {id:'facts',sup:['Math notebook'],s:'10:20',e:'10:25',rail:'Math Facts',title:'Math Facts',facts:true},
- {id:'math',sup:['Math notebook'],s:'10:25',e:'11:15',rail:'Math',title:'Math',done:['Complete your exit ticket','Check answers with the answer key up front','Fix answers in your notebook, attach to your sheet. Show your work!','Work on assignments in 99Math or Prodigy'],ch:C('Whisper during partner practice only','Ask three before me, then raise your hand','Warm-up, mini lesson, then practice','Stay in your seat unless the teacher says','Show your work for every problem','You finish the practice and check it',1)},
- {id:'mathwork',sup:['Math notebook','Pencil'],s:'10:25',e:'11:15',rail:'Math Work',title:'Math Work Time',work:true,extra:true,voice:0,
+ {id:'mathwork',s:'10:25',e:'10:45',rail:'Math Work',title:'Math Work Time',work:true,voice:0,
   probs:['Solve 2,346 \u00d7 7','Find 1,248 \u00f7 6','A class reads 125 pages a day. How many pages in 8 days?','Round 4,682 to the nearest hundred, then add 1,350'],
   exp:['Voice level 0','Work at your desk or the front carpet','Math notes open, show every step','Stuck? Check your notes, then raise a quiet hand','Finished? Check your work, then 99Math or Prodigy']},
+ {id:'math',sup:['Math notebook'],s:'10:45',e:'11:15',rail:'Math Small Group',title:'Math Small Group',shot:true,done:['Complete your exit ticket','Check answers with the answer key up front','Fix answers in your notebook, attach to your sheet. Show your work!','Work on assignments in 99Math or Prodigy'],ch:C('Whisper during partner practice only','Ask three before me, then raise your hand','Warm-up, mini lesson, then practice','Stay in your seat unless the teacher says','Show your work for every problem','You finish the practice and check it',1)},
  {id:'write',sup:['Writing notebook','Graphic organizers'],s:'11:15',e:'12:00',rail:'Writing',title:'Writing',ch:C('Silent writing time','Reread the anchor chart, then raise your hand','Write in your writing folder','Stay at your writing spot','Pencil moving the whole time','You add to your piece today',0)},
  {id:'sel',s:'12:10',e:'12:18',rail:'SEL',title:'SEL',ch:C('One speaker at a time','Raise a quiet hand','Circle discussion','Sit in the circle, stay in your spot','Share or pass, and listen','Everyone feels heard',1)},
  {id:'lunch',s:'12:18',e:'1:10',rail:'Recess & Lunch',title:'Recess & Lunch',ch:C('Silent in line','Ask the teacher before we leave','Clean up, get your lunch, line up','Walk in line order','Ready with your lunch in hand','We leave the room clean and on time',0)},
@@ -440,7 +453,7 @@ const store={get(k,d){try{const v=localStorage.getItem('dd:'+k);return v===null?
 const toMin=t=>{const[h,m]=t.split(':').map(Number);return (h<7?h+12:h)*60+m};
 const fmt=t=>t;
 /* half-day (early release) schedule */
-const HALF=[['morning','8:30','8:40'],['expect','8:40','8:43'],['write','8:43','9:10','8:40'],['read','9:10','9:40'],['math','9:40','10:15'],['mathwork','9:40','10:15'],['spec','10:15','10:50'],['read','10:55','11:25'],['lunch','11:25','11:55'],['end','11:55','12:00']];
+const HALF=[['morning','8:30','8:40'],['expect','8:40','8:43'],['write','8:43','9:10','8:40'],['read','9:10','9:40'],['mathwork','9:40','9:55'],['math','9:55','10:15'],['spec','10:15','10:50'],['read','10:55','11:25'],['lunch','11:25','11:55'],['end','11:55','12:00']];
 const isHalf=d=>{const o=store.get('sched:'+iso(d),'auto');return o==='half'||(o==='auto'&&EARLY.includes(iso(d)))};
 const mk=d=>({...d,sm:toMin(d.s),em:d.e?toMin(d.e):toMin(d.s)+15});
 function buildBlocks(){const t=new Date();if(isSchool(t)&&isHalf(t))return HALF.map(([id,a,z,l])=>{const d=DATA.find(x=>x.id===id);return mk({...d,s:a,e:z,lab:l,title:id==='end'?'Pack up · release at 12:00':d.title})});return DATA.map(mk)}
@@ -498,18 +511,17 @@ function slideHTML(b,i){
   const ch=b.ch?{...b.ch,...get(b.id,'champs',{})}:null;
   const v=get(b.id,'voice',ch?ch.v:b.voice);
   const vb=`<div class="vchips">${VOICE.map((n,k)=>`<button data-v="${k}" class="${k===v?'on':''}" aria-pressed="${k===v}" title="${n}">${k===v?esc(n):k}</button>`).join('')}</div>`;
-  if(b.work){const probs=get(b.id,'probs',b.probs),exp=get(b.id,'exp',b.exp);
-   return `<section class="slide" data-i="${i}" aria-label="${esc(b.rail)}"><div class="spine marble" style="background-image:${marbleURL}"></div><div class="page work"><p class="when">${b.lab||b.s} \u2013 ${b.e}</p>
-   <div class="wgrid"><div class="wmain"><h2 data-e="title">${esc(t)}</h2><ol class="probs" data-e="probs">${probs.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${probs===b.probs?'<p class="sample">These problems are samples. Tap Edit text to put up today\u2019s problems.</p>':''}</div>
-   <aside class="wside"><h3>Expectations</h3><span class="wvl">Voice level</span>${vb}<ul class="wexp" data-e="exp">${exp.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></aside></div></div></section>`}
+  if(b.work){const exp=get(b.id,'exp',b.exp);
+   return `<section class="slide" data-i="${i}" aria-label="${esc(b.rail)}"><div class="spine marble" style="background-image:${marbleURL}"></div><div class="page work blank">
+   <aside class="wside"><p class="when">${b.lab||b.s} \u2013 ${b.e}</p><h2 data-e="title">${esc(t)}</h2><h3>Expectations</h3><span class="wvl">Voice level</span>${vb}<ul class="wexp" data-e="exp">${exp.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></aside><div class="board" aria-hidden="true"></div></div></section>`}
   const CH=[['c','Conversation'],['h','Help'],['a','Activity'],['m','Movement'],['p','Participation'],['s','Success']];
-  const champs=ch?`<div class="champs${b.wo?' wochamps':''}">${CH.map(([k,w])=>`<div class="cc"><b class="cl">${w[0]}</b><div><span class="cw">${w}</span>${k==='c'?vb:''}<span class="ct" data-e="ch" data-k="${k}">${esc(ch[k])}</span></div></div>`).join('')}</div>`:'';
-  return `<section class="slide" data-i="${i}" aria-label="${esc(b.rail)}"><div class="spine marble" style="background-image:${marbleURL}"></div><div class="page${b.done||b.novel||b.wo?' tight':''}${b.agenda?' morn':''}${b.wo?' wo':''}">
+  const champs=ch?`<div class="champs${b.wo||b.shot?' wochamps':''}">${CH.map(([k,w])=>`<div class="cc"><b class="cl">${w[0]}</b><div><span class="cw">${w}</span>${k==='c'?vb:''}<span class="ct" data-e="ch" data-k="${k}">${esc(ch[k])}</span></div></div>`).join('')}</div>`:'';
+  return `<section class="slide" data-i="${i}" aria-label="${esc(b.rail)}"><div class="spine marble" style="background-image:${marbleURL}"></div><div class="page${b.done||b.novel||b.wo?' tight':''}${b.shot?' shotpage':''}${b.agenda?' morn':''}${b.wo?' wo':''}">
   ${b.agenda?`<div class="dayrow"><p class="when">${b.s} – ${b.e}</p>${extra}</div>`:`<p class="when">${b.wt||(b.e?`${b.lab||b.s} – ${b.e}`:b.s)}</p>
   ${extra}`}
   <h2 ${b.alt?'':'data-e="title"'}>${esc(t)}</h2>
   ${steps?`<ol class="steps" data-e="steps">${steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><div class="row voice"><span>Voice level</span>${vb}</div>`:champs}
-  ${b.novel?novelHTML():''}${b.wo?'<div id="woBox"></div>':''}
+  ${b.novel?novelHTML():''}${b.wo?'<div id="woBox"></div>':''}${b.shot?'<div id="shotBox"></div>':''}
   ${b.done?`<div class="done"><h3 data-e="doneTitle">${esc(get(b.id,'doneTitle',b.doneTitle||'Finished? Do these in order'))}</h3><ol data-e="done">${get(b.id,'done',b.done).map(t=>`<li>${esc(t)}</li>`).join('')}</ol></div>${b.sampleDone?'<p class="sample">These pages are samples. Tap Edit text to put up today’s pages.</p>':''}`:''}
   ${ag}${b.added?'<p class="sample">This pack-up slide was added to close the day. Edit or ignore it.</p>':''}
   </div></section>`;
@@ -605,7 +617,7 @@ setInterval(()=>{if(running){left=(endAt-Date.now())/1000;if(left<=0){left=0;run
 
 /* videos and slides: links kept per slide in localStorage, video files in IndexedDB */
 let db=null,vurlObj=null;
-try{const r=indexedDB.open('daydeck',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>{db=r.result;drawMedia();woLoad()};r.onerror=()=>{}}catch(e){}
+try{const r=indexedDB.open('daydeck',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>{db=r.result;drawMedia();woLoad();shotLoad()};r.onerror=()=>{}}catch(e){}
 const idb=(mode,fn)=>new Promise(res=>{if(!db)return res(null);try{const tx=db.transaction('v',mode);const q=fn(tx.objectStore('v'));q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}});
 function ytId(u){try{const x=new URL(u);let id='';const h=x.hostname.replace(/^www\.|^m\./,'');
   if(h==='youtu.be')id=x.pathname.slice(1).split('/')[0];
@@ -653,12 +665,13 @@ $('#mlist').addEventListener('click',async e=>{const b=blocks[cur];const s=e.tar
   if(d){if(d.dataset.mdel==='file')await idb('readwrite',q=>q.delete(b.id));else{const L=mediaFor(b);L.splice(+d.dataset.mdel,1);put(b.id,'media',L)}drawMedia()}});
 /* the stage covers the slide with the video or slideshow */
 const stage=$('#stage'),stFrame=$('#stFrame');
-function openStage({src,href,file,title,k}){
+function openStage({src,href,file,img,title,k}){
   closeStage(true);$('#stTitle').textContent=title||'';stFrame.textContent='';
   if(file){vurlObj=URL.createObjectURL(file);const v=document.createElement('video');v.controls=true;v.autoplay=true;v.playsInline=true;v.src=vurlObj;stFrame.appendChild(v);$('#stOpen').hidden=true}
+  else if(img){const im=document.createElement('img');im.src=img;im.alt=title||'Screenshot';stFrame.appendChild(im);$('#stOpen').hidden=true}
   else if(k==='YouTube'&&location.protocol==='file:'){const d=document.createElement('div');d.className='stmsg';d.innerHTML=`<h3>YouTube can’t play here yet</h3><p>This deck is open straight from your computer (the address bar starts with <b>file://</b>). YouTube only plays inside a deck that is on a web address. Put the deck online with Netlify Drop and this video will play right here.</p><a class="stgo" href="${esc(href)}" target="_blank" rel="noopener">Watch on YouTube ↗</a>`;stFrame.appendChild(d);$('#stOpen').hidden=true}
   else{const f=document.createElement('iframe');f.src=src;f.title=title||'Embedded media';f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';stFrame.appendChild(f);const a=$('#stOpen');a.href=href||src;a.textContent=k==='YouTube'?'Not playing? Watch on YouTube ↗':'Open in new tab ↗';a.hidden=false}
-  stage.classList.toggle('keepside',!!blocks[cur].work);stage.hidden=false;$('#stClose').focus()}
+  stage.hidden=false;$('#stClose').focus()}
 function closeStage(quiet){if(stage.hidden&&!quiet)return;stFrame.textContent='';if(vurlObj){URL.revokeObjectURL(vurlObj);vurlObj=null}stage.hidden=true;if(document.fullscreenElement===stage)document.exitFullscreen().catch(()=>{})}
 $('#stClose').onclick=()=>closeStage();
 $('#stFull').onclick=async()=>{try{if(document.fullscreenElement===stage)await document.exitFullscreen();else await stage.requestFullscreen()}catch(e){$('#stFull').textContent='Not allowed here'}};
@@ -769,6 +782,22 @@ document.addEventListener('click',async e=>{const w=e.target.closest('[data-wo]'
   if(a==='remove'){await idb('readwrite',s=>s.delete('wo:pages'));woSet([])}});
 document.addEventListener('change',e=>{if(e.target.matches('[data-wofile]')&&e.target.files.length){woFiles(e.target.files);e.target.value=''}});
 
+/* small group: a screenshot of students' independent work, kept in this browser */
+let shotUrl='',shotChamps=false;
+async function shotLoad(){const f=await idb('readonly',s=>s.get('shot:math'));shotSet(f)}
+function shotSet(f){if(shotUrl)URL.revokeObjectURL(shotUrl);shotUrl=f?URL.createObjectURL(f):'';drawShot()}
+async function shotSave(f){if(!f||!f.type.startsWith('image/'))return;if(db)await idb('readwrite',s=>s.put(f,'shot:math'));shotChamps=false;shotSet(f)}
+function drawShot(){const box=document.getElementById('shotBox');if(!box)return;const pg=box.closest('.page');pg.classList.toggle('hasdeck',!!shotUrl&&!shotChamps);
+  const pick=(lbl,cls)=>`<span class="file"><button tabindex="-1"${cls?' class="on"':''}>${lbl}</button><input type="file" accept="image/*" data-shotfile aria-label="${lbl}"></span>`;
+  box.innerHTML=shotUrl?`<div class="shotv"><img src="${shotUrl}" alt="Screenshot of independent work"></div><div class="wobar"><button data-shot="full" class="on">Full screen</button><button data-shot="champs">${shotChamps?'Hide expectations':'Show expectations'}</button>${pick('Replace')}<button data-shot="remove">Remove</button></div>`
+   :`<div class="shotadd">${pick('Add screenshot',1)}<span>or copy a screenshot and press <b>Ctrl+V</b> on this slide</span></div>`}
+document.addEventListener('click',async e=>{const w=e.target.closest('[data-shot]');if(!w)return;const a=w.dataset.shot;
+  if(a==='full'&&shotUrl){openStage({img:shotUrl,title:'Independent work'});try{await stage.requestFullscreen()}catch(err){}}
+  if(a==='champs'){shotChamps=!shotChamps;drawShot()}
+  if(a==='remove'){await idb('readwrite',s=>s.delete('shot:math'));shotSet(null)}});
+document.addEventListener('change',e=>{if(e.target.matches('[data-shotfile]')&&e.target.files[0]){shotSave(e.target.files[0]);e.target.value=''}});
+document.addEventListener('paste',e=>{if(!blocks[cur].shot||e.target.closest('input,textarea,[contenteditable=true]'))return;const it=[...(e.clipboardData?.items||[])].find(x=>x.type.startsWith('image/'));if(it){e.preventDefault();shotSave(it.getAsFile())}});
+
 /* planner */
 let pweek=0;
 function weekStart(){const d=planDay();d.setDate(d.getDate()-((d.getDay()+6)%7)+pweek*7);return d}
@@ -864,7 +893,7 @@ $('#newsl').addEventListener('click',e=>{const w=e.target.closest('[data-nw]');i
 $('#newsl').addEventListener('input',e=>{const i=e.target.dataset.ni;if(i===undefined)return;const s=nlSecs[+i];if(s&&s.k)store.set(s.k,e.target.value)});
 
 /* supplies card */
-function drawSup(){const b=blocks[cur];const c=$('#supc');const list=b.sup?get(b.id,'sup',b.sup):null;
+function drawSup(){const b=blocks[cur];const c=$('#supc');$('#vid').hidden=!!b.work;$('.side').classList.toggle('workside',!!b.work);const list=b.sup?get(b.id,'sup',b.sup):null;
   if(!list){c.hidden=true;return}c.hidden=false;$('#supT').textContent=b.supT||'What you need';
   const L=$('#supL');L.innerHTML=list.map(t=>`<li>${esc(t)}</li>`).join('');L.contentEditable=editing?'true':'false';L.classList.toggle('editing',editing);L.dataset.id=b.id}
 $('#supL').addEventListener('input',()=>{const L=$('#supL');put(L.dataset.id,'sup',[...L.querySelectorAll('li')].map(li=>li.textContent.trim()).filter(Boolean))});
@@ -881,7 +910,7 @@ markTheme();
  size();draw();if(still)setInterval(draw,5000)}
 
 let last=-1;
-function onSlide(){markRail();drawSup();drawWO();if(!blocks[cur].facts)stopFlash();drawFacts();if(cur!==last){last=cur;closeStage();drawMedia()}}
+function onSlide(){markRail();drawSup();drawWO();drawShot();if(!blocks[cur].facts)stopFlash();drawFacts();if(cur!==last){last=cur;closeStage();drawMedia()}}
 render();
 const start=nowIndex().i;cur=start;requestAnimationFrame(()=>{deck.scrollTo({left:start*deck.clientWidth});onSlide()});
 tick();setInterval(tick,1000);show();
