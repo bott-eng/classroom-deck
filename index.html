@@ -322,6 +322,34 @@ h2{margin:0 0 clamp(12px,2vh,24px);font:900 clamp(38px,5vw,92px)/1.02 Archivo,sa
 .shotpage.hasdeck h2{font-size:clamp(26px,2.4vw,40px);margin-bottom:8px}
 .shotpage.hasdeck .wochamps,.shotpage.hasdeck .done{display:none}
 @media(max-width:700px){.page.blank{grid-template-columns:minmax(0,1fr);padding-right:clamp(14px,2vw,28px)}.blank .board{min-height:50vh}}
+.sgslide{grid-template-rows:minmax(0,1fr)}
+.page.sg{display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(6px,1.4vh,16px);min-height:0;padding-top:clamp(10px,2.2vh,28px);padding-bottom:clamp(10px,2.2vh,28px)}
+.sghead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
+.sghead .when{margin:0}
+.sghead h2{margin:0;font-size:clamp(28px,min(3.6vw,6vh),64px)}
+.sggrid{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:clamp(6px,1.4vh,16px);min-height:0}
+.sg .sgside{display:contents}
+.sg .champs{order:1;grid-template-columns:repeat(3,minmax(0,1fr))}.sg .sgshot{order:2}.sg .done{order:3}
+.sg.hasshot .sggrid{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"ch ch" "shot done";align-content:stretch}
+.sg.hasshot .champs{grid-area:ch}.sg.hasshot .sgshot{grid-area:shot}.sg.hasshot .done{grid-area:done;overflow-y:auto;min-height:0}
+.sg.hasshot .sgshot{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+.sg .shotv{height:auto;min-height:0}
+.sg .wobar{margin-top:8px}
+.sg .champs{gap:6px}
+.sg .cc{padding:clamp(4px,.8vh,8px) 8px;gap:8px;border-width:2px;border-radius:10px}
+.sg .cl{width:clamp(26px,3.6vh,40px);font-size:clamp(16px,2.4vh,26px);border-radius:7px}
+.sg .cw{font-size:clamp(11px,1.5vh,15px)}
+.sg .ct{font-size:clamp(13px,2vh,19px);line-height:1.15}
+.sg .vchips{gap:3px;margin:2px 0}
+.sg .vchips button{min-height:26px;min-width:28px;padding:0 6px;font-size:12px;border-width:1.5px;border-radius:6px}
+.sg .done{margin:0;padding:clamp(8px,1.5vh,18px) clamp(12px,1.3vw,20px)}
+.sg .done h3{font-size:clamp(18px,3vh,32px);margin-bottom:clamp(6px,1vh,12px)}
+.sg .done ol{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(6px,1.2vh,14px) 24px}
+.sg.hasshot .done ol{grid-template-columns:minmax(0,1fr)}
+.sg.hasshot .done li{font-size:clamp(14px,2.2vh,26px)}
+.sg.hasshot .done h3{font-size:clamp(17px,2.7vh,30px)}
+.sg .done li{font-size:clamp(15px,2.4vh,27px)}
+@media(max-width:900px){.sgslide{grid-template-rows:auto}.sg.hasshot .sggrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"ch" "shot" "done"}.sg .shotv{height:60vw}.sg .champs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .rail{display:flex;overflow-x:auto;overflow-y:hidden;min-height:60px;border-top:3px solid var(--ink)}
 .rail button{flex:1 0 auto;border:0;border-right:2px solid var(--line);border-radius:0;min-height:58px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:6px 14px;font-weight:500;font-size:14px;line-height:1.2}
 .rail button b{font-weight:700;font-size:15px;white-space:nowrap}
@@ -519,7 +547,11 @@ function slideHTML(b,i){
    return `<section class="slide" data-i="${i}" aria-label="${esc(b.rail)}"><div class="spine marble" style="background-image:${marbleURL}"></div><div class="page work blank">
    <aside class="wside"><p class="when">${b.lab||b.s} \u2013 ${b.e}</p><h2 data-e="title">${esc(t)}</h2><h3>Expectations</h3><span class="wvl">Voice level</span>${vb}<ul class="wexp" data-e="exp">${exp.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></aside><div class="board" aria-hidden="true"></div></div></section>`}
   const CH=[['c','Conversation'],['h','Help'],['a','Activity'],['m','Movement'],['p','Participation'],['s','Success']];
-  const champs=ch?`<div class="champs${b.wo||b.shot?' wochamps':''}">${CH.map(([k,w])=>`<div class="cc"><b class="cl">${w[0]}</b><div><span class="cw">${w}</span>${k==='c'?vb:''}<span class="ct" data-e="ch" data-k="${k}">${esc(ch[k])}</span></div></div>`).join('')}</div>`:'';
+  const champs=ch?`<div class="champs${b.wo?' wochamps':''}">${CH.map(([k,w])=>`<div class="cc"><b class="cl">${w[0]}</b><div><span class="cw">${w}</span>${k==='c'?vb:''}<span class="ct" data-e="ch" data-k="${k}">${esc(ch[k])}</span></div></div>`).join('')}</div>`:'';
+  if(b.shot){const dn=get(b.id,'done',b.done);
+   return `<section class="slide sgslide" data-i="${i}" aria-label="${esc(b.rail)}"><div class="spine marble" style="background-image:${marbleURL}"></div><div class="page sg">
+   <div class="sghead"><p class="when">${b.lab||b.s} \u2013 ${b.e}</p><h2 data-e="title">${esc(t)}</h2></div>
+   <div class="sggrid"><div class="sgshot" id="shotBox"></div><div class="sgside">${champs}<div class="done"><h3 data-e="doneTitle">${esc(get(b.id,'doneTitle',b.doneTitle||'Finished? Do these in order'))}</h3><ol data-e="done">${dn.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div></div></div></div></section>`}
   return `<section class="slide" data-i="${i}" aria-label="${esc(b.rail)}"><div class="spine marble" style="background-image:${marbleURL}"></div><div class="page${b.done||b.novel||b.wo?' tight':''}${b.shot?' shotpage':''}${b.agenda?' morn':''}${b.wo?' wo':''}">
   ${b.agenda?`<div class="dayrow"><p class="when">${b.s} – ${b.e}</p>${extra}</div>`:`<p class="when">${b.wt||(b.e?`${b.lab||b.s} – ${b.e}`:b.s)}</p>
   ${extra}`}
@@ -791,9 +823,9 @@ let shotUrl='',shotChamps=false;
 async function shotLoad(){const f=await idb('readonly',s=>s.get('shot:math'));shotSet(f)}
 function shotSet(f){if(shotUrl)URL.revokeObjectURL(shotUrl);shotUrl=f?URL.createObjectURL(f):'';drawShot()}
 async function shotSave(f){if(!f||!f.type.startsWith('image/'))return;if(db)await idb('readwrite',s=>s.put(f,'shot:math'));shotChamps=false;shotSet(f)}
-function drawShot(){const box=document.getElementById('shotBox');if(!box)return;const pg=box.closest('.page');pg.classList.toggle('hasdeck',!!shotUrl&&!shotChamps);
+function drawShot(){const box=document.getElementById('shotBox');if(!box)return;const pg=box.closest('.page');pg.classList.toggle('hasshot',!!shotUrl);
   const pick=(lbl,cls)=>`<span class="file"><button tabindex="-1"${cls?' class="on"':''}>${lbl}</button><input type="file" accept="image/*" data-shotfile aria-label="${lbl}"></span>`;
-  box.innerHTML=shotUrl?`<div class="shotv"><img src="${shotUrl}" alt="Screenshot of independent work"></div><div class="wobar"><button data-shot="full" class="on">Full screen</button><button data-shot="champs">${shotChamps?'Hide expectations':'Show expectations'}</button>${pick('Replace')}<button data-shot="remove">Remove</button></div>`
+  box.innerHTML=shotUrl?`<div class="shotv"><img src="${shotUrl}" alt="Screenshot of independent work"></div><div class="wobar"><button data-shot="full" class="on">Full screen</button>${pick('Replace')}<button data-shot="remove">Remove</button></div>`
    :`<div class="shotadd">${pick('Add screenshot',1)}<span>or copy a screenshot and press <b>Ctrl+V</b> on this slide</span></div>`}
 document.addEventListener('click',async e=>{const w=e.target.closest('[data-shot]');if(!w)return;const a=w.dataset.shot;
   if(a==='full'&&shotUrl){openStage({img:shotUrl,title:'Independent work'});try{await stage.requestFullscreen()}catch(err){}}
