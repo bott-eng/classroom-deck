@@ -350,6 +350,14 @@ h2{margin:0 0 clamp(12px,2vh,24px);font:900 clamp(38px,5vw,92px)/1.02 Archivo,sa
 .sg.hasshot .done h3{font-size:clamp(17px,2.7vh,30px)}
 .sg .done li{font-size:clamp(15px,2.4vh,27px)}
 @media(max-width:900px){.sgslide{grid-template-rows:auto}.sg.hasshot .sggrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"ch" "shot" "done"}.sg .shotv{height:60vw}.sg .champs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* tight slides shrink with the screen height so the bottom box stays on screen */
+.tight h2{font-size:clamp(28px,min(3.8vw,6.4vh),68px)}
+.tight .done{padding:clamp(8px,1.8vh,26px) clamp(14px,1.6vw,28px)}
+.tight .done h3{font-size:clamp(18px,min(2.4vw,3.8vh),42px);margin-bottom:clamp(6px,1.4vh,14px)}
+.tight .done ol{gap:clamp(6px,1.6vh,16px) 32px}
+.tight .done li{font-size:clamp(15px,min(1.85vw,2.8vh),32px)}
+.tight .cc{padding:clamp(4px,.7vh,6px) 8px}
+.tight .ct{font-size:clamp(12px,min(1vw,2vh),17px)}
 .rail{display:flex;overflow-x:auto;overflow-y:hidden;min-height:60px;border-top:3px solid var(--ink)}
 .rail button{flex:1 0 auto;border:0;border-right:2px solid var(--line);border-radius:0;min-height:58px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:6px 14px;font-weight:500;font-size:14px;line-height:1.2}
 .rail button b{font-weight:700;font-size:15px;white-space:nowrap}
@@ -438,7 +446,7 @@ const C=(c,h,a,m,p,su,v)=>({v,c,h,a,m,p,s:su});
 const DATA=[
  {id:'morning',s:'8:30',e:'8:40',rail:'Morning',title:'Good morning!',voice:1,steps:['Backpack on the hook','Lunch in the bucket','Sharpen your pencils','Copy the agenda','Be prepared for the day'],agenda:true},
  {id:'expect',s:'8:40',e:'8:43',lab:'8:40',wt:'8:40',rail:'Expectations',title:'Class Expectations',voice:0,nowarn:true,steps:['Ask to use the bathroom','Raise your hand to contribute','Don’t talk over lessons','No pencil sharpening during class','Be kind and courteous to others']},
- {id:'sss',sup:['Textbook','Note catcher'],s:'8:43',lab:'8:40',e:'9:15',rail:'SS / Science',title:'',alt:true,ch:C('Quiet talk with your table group','Ask your group first, then raise your hand','Read, discuss, and record in your notebook','Stay with your group; get supplies only when asked','Everyone shares an idea','Your group answers the focus question',2)},
+ {id:'sss',sup:['Textbook','Note catcher'],s:'8:43',lab:'8:40',e:'9:15',rail:'SS / Science',title:'',alt:true,doneTitle:'Directions',sampleDone:'These directions are samples. Tap Edit text to put up today\u2019s directions.',done:['Read the section with your table group','Talk about the focus question together','Record your answers on your note catcher','Be ready to share one idea with the class'],ch:C('Quiet talk with your table group','Ask your group first, then raise your hand','Read, discuss, and record in your notebook','Stay with your group; get supplies only when asked','Everyone shares an idea','Your group answers the focus question',2)},
  {id:'word',sup:['Word Origins booklet'],s:'9:15',e:'9:40',rail:'Word Origins',title:'Word Origins',ch:C('Whisper only during partner share','Raise your hand','Learn today’s root and find words that use it','Stay in your seat','Write in your notebook the whole time','You can explain what the root means',1)},
  {id:'spec',s:'9:40',e:'10:16',rail:'Specialist',title:'Specialist',special:true,ch:C('Silent in the hallway','Wait until we arrive, then ask the teacher','Line up and walk to specialist','Walk in line order, hands to yourself','Eyes forward, ready to go','We arrive quietly and on time',0)},
  {id:'facts',sup:['Math notebook'],s:'10:20',e:'10:25',rail:'Math Facts',title:'Math Facts',facts:true},
@@ -534,7 +542,7 @@ function slideHTML(b,i){
   </div><div id="fview"></div></div></section>`}
   const t=b.alt?(curAlt()):get(b.id,'title',b.title);
   let extra='';
-  if(b.alt){const a=curAlt();extra=`<div class="row" style="margin:0 0 14px"><button data-alt="Social Studies" class="${a==='Social Studies'?'on':''}">Social Studies</button><button data-alt="Science" class="${a==='Science'?'on':''}">Science</button></div>`}
+  if(b.alt){const a=curAlt();extra=`<div class="row" style="margin:0"><button data-alt="Social Studies" class="${a==='Social Studies'?'on':''}">Social Studies</button><button data-alt="Science" class="${a==='Science'?'on':''}">Science</button></div>`}
   if(b.special){const t=specialFor(new Date()),nx=nextSchoolDay();extra=`<p class="extra">Today: ${esc(t)}<span class="nexts"> · Next school day: ${esc(specialFor(nx))}</span></p><div class="row shift" style="margin:0 0 14px"><span>Rotation off after a day off?</span><button data-shift="-1">◀ Back a day</button><button data-shift="1">Ahead a day ▶</button></div>`}
   const steps=b.steps?get(b.id,'steps',b.steps):null;
   let ag='';
@@ -553,12 +561,12 @@ function slideHTML(b,i){
    <div class="sghead"><p class="when">${b.lab||b.s} \u2013 ${b.e}</p><h2 data-e="title">${esc(t)}</h2></div>
    <div class="sggrid"><div class="sgshot" id="shotBox"></div><div class="sgside">${champs}<div class="done"><h3 data-e="doneTitle">${esc(get(b.id,'doneTitle',b.doneTitle||'Finished? Do these in order'))}</h3><ol data-e="done">${dn.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div></div></div></div></section>`}
   return `<section class="slide" data-i="${i}" aria-label="${esc(b.rail)}"><div class="spine marble" style="background-image:${marbleURL}"></div><div class="page${b.done||b.novel||b.wo?' tight':''}${b.shot?' shotpage':''}${b.agenda?' morn':''}${b.wo?' wo':''}">
-  ${b.agenda?`<div class="dayrow"><p class="when">${b.s} – ${b.e}</p>${extra}</div>`:`<p class="when">${b.wt||(b.e?`${b.lab||b.s} – ${b.e}`:b.s)}</p>
+  ${b.agenda?`<div class="dayrow"><p class="when">${b.s} – ${b.e}</p>${extra}</div>`:b.alt?`<div class="dayrow"><p class="when" style="margin:0">${b.lab||b.s} – ${b.e}</p>${extra}</div>`:`<p class="when">${b.wt||(b.e?`${b.lab||b.s} – ${b.e}`:b.s)}</p>
   ${extra}`}
   <h2 ${b.alt?'':'data-e="title"'}>${esc(t)}</h2>
   ${steps?`<ol class="steps" data-e="steps">${steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><div class="row voice"><span>Voice level</span>${vb}</div>`:champs}
   ${b.novel?novelHTML():''}${b.wo?'<div id="woBox"></div>':''}${b.shot?'<div id="shotBox"></div>':''}
-  ${b.done?`<div class="done"><h3 data-e="doneTitle">${esc(get(b.id,'doneTitle',b.doneTitle||'Finished? Do these in order'))}</h3><ol data-e="done">${get(b.id,'done',b.done).map(t=>`<li>${esc(t)}</li>`).join('')}</ol></div>${b.sampleDone?'<p class="sample">These pages are samples. Tap Edit text to put up today’s pages.</p>':''}`:''}
+  ${b.done?`<div class="done"><h3 data-e="doneTitle">${esc(get(b.id,'doneTitle',b.doneTitle||'Finished? Do these in order'))}</h3><ol data-e="done">${get(b.id,'done',b.done).map(t=>`<li>${esc(t)}</li>`).join('')}</ol></div>${b.sampleDone&&get(b.id,'done',null)===null?`<p class="sample">${esc(typeof b.sampleDone==='string'?b.sampleDone:'These pages are samples. Tap Edit text to put up today\u2019s pages.')}</p>`:''}`:''}
   ${ag}${b.added?'<p class="sample">This pack-up slide was added to close the day. Edit or ignore it.</p>':''}
   </div></section>`;
 }
