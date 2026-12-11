@@ -386,6 +386,27 @@ h2{margin:0 0 clamp(12px,2vh,24px);font:900 clamp(38px,5vw,92px)/1.02 Archivo,sa
 .pvt th{border:3px solid currentColor;background:#e9f1f8;padding:8px 3px;font-size:clamp(10px,.85vw,17px);line-height:1.15;height:1%}
 .pvt td{border:3px solid currentColor;background:#fff}
 .pvt .dot{width:4%;border-left:0;border-right:0;background:#fff;text-align:center;font-size:40px;font-weight:900}
+.xsel{display:inline-flex;align-items:center;gap:8px;background:var(--bg);font-weight:700;font-size:15px;color:var(--mute)}
+.xsel select{min-height:40px;font:700 15px Lexend,sans-serif;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 10px}
+.xpanel{position:absolute;inset:0;z-index:4;background:var(--bg);overflow-y:auto;padding:clamp(14px,2vw,28px) clamp(16px,2.6vw,40px)}
+.xpanel[hidden]{display:none}
+.xbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:6px}
+.xbar h2{flex:1 1 auto;margin:0;font-size:clamp(32px,3.6vw,60px)}
+.xbar button{min-height:44px}
+.xhelp{margin:0 0 12px;color:var(--mute);font-size:15px}
+.xempty{font-size:clamp(20px,2vw,30px);margin-top:24px}
+.xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:clamp(10px,1.4vw,18px)}
+.xcard{border:3px solid var(--ink);border-radius:14px;padding:12px 14px;background:var(--bg)}
+.xcard b{display:block;font:900 clamp(22px,2vw,34px)/1.1 Archivo,sans-serif;margin-bottom:8px}
+.xcard ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.xcard li button{width:100%;min-height:44px;text-align:left;font-weight:500;font-size:clamp(16px,1.5vw,24px);line-height:1.2;padding:6px 12px}
+.xcard li button.tin{background:transparent;color:var(--ink);text-decoration:line-through;opacity:.45;border-style:dashed}
+.xall{display:inline-block;margin-top:8px;font-weight:700;border-radius:999px;padding:2px 12px;background:var(--ink);color:var(--bg)}
+.xedit{display:grid;gap:10px;max-width:900px}
+.xrow{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) auto;gap:10px;align-items:start}
+.xrow input,.xrow textarea{width:100%;min-height:44px;font:16px/1.4 Lexend,sans-serif;border:2px solid var(--ink);border-radius:10px;padding:8px 12px;background:var(--bg);color:var(--ink);resize:vertical}
+.xrow input{font-weight:700}
+@media(max-width:700px){.xrow{grid-template-columns:minmax(0,1fr)}}
 .rail{display:flex;overflow-x:auto;overflow-y:hidden;min-height:60px;border-top:3px solid var(--ink)}
 .rail button{flex:1 0 auto;border:0;border-right:2px solid var(--line);border-radius:0;min-height:58px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:6px 14px;font-weight:500;font-size:14px;line-height:1.2}
 .rail button b{font-weight:700;font-size:15px;white-space:nowrap}
@@ -422,6 +443,7 @@ h2{margin:0 0 clamp(12px,2vh,24px);font:900 clamp(38px,5vw,92px)/1.02 Archivo,sa
   <div class="main">
     <div class="dwrap">
       <div class="deck" id="deck" tabindex="0" aria-label="Day slides"></div>
+      <section class="xpanel" id="xpanel" hidden aria-label="Missing work"></section>
       <section class="stage" id="stage" hidden aria-label="Video or slides">
         <div class="stbar"><b id="stTitle"></b><button id="stFull" class="on">Full screen</button><a id="stOpen" href="#" target="_blank" rel="noopener">Open in new tab ↗</a><button id="stClose">Close (Esc)</button></div>
         <div class="stframe" id="stFrame"></div>
@@ -486,7 +508,7 @@ const DATA=[
  {id:'sel',s:'12:10',e:'12:18',rail:'SEL',title:'SEL',ch:C('One speaker at a time','Raise a quiet hand','Circle discussion','Sit in the circle, stay in your spot','Share or pass, and listen','Everyone feels heard',1)},
  {id:'lunch',s:'12:18',e:'1:10',rail:'Recess & Lunch',title:'Recess & Lunch',ch:C('Silent in line','Ask the teacher before we leave','Clean up, get your lunch, line up','Walk in line order','Ready with your lunch in hand','We leave the room clean and on time',0)},
  {id:'ra',supT:'During read aloud',sup:['Listen to the read aloud','Rest and recover'],s:'1:15',e:'1:20',rail:'Read Aloud',title:'Read Aloud',ch:C('Silent listening','Save questions for the end','Listen to the story','Stay in your seat','Eyes on the reader, picture the story','You can retell what happened',0)},
- {id:'read',sup:['Weekly packet'],s:'1:20',e:'2:15',rail:'Reading',title:'Reading',doneTitle:'Independent work today',sampleDone:true,done:['Reading notebook: page 42','Vocabulary practice: page 18','Comprehension questions: pages 19–20','Read your book for 20 minutes'],ch:C('Silent during independent reading','Check the anchor chart, then raise your hand','Mini lesson, then read and jot notes','Stay at your reading spot','Eyes on your book the whole time','You jot at least one thinking note',0)},
+ {id:'read',extras:true,sup:['Weekly packet'],s:'1:20',e:'2:15',rail:'Reading',title:'Reading',doneTitle:'Independent work today',sampleDone:true,done:['Reading notebook: page 42','Vocabulary practice: page 18','Comprehension questions: pages 19–20','Read your book for 20 minutes'],ch:C('Silent during independent reading','Check the anchor chart, then raise your hand','Mini lesson, then read and jot notes','Stay at your reading spot','Eyes on your book the whole time','You jot at least one thinking note',0)},
  {id:'small',sup:['Your novel study book'],s:'2:15',e:'2:55',rail:'Novel Study',title:'Novel Study',novel:true,ch:C('One speaker at a time during discussion','Raise your hand','Follow along in your own book','Stay in your seat','Eyes on your book, ready to share','You can answer with evidence from the book',1)},
  {id:'end',s:'2:55',e:null,rail:'Pack up',title:'Pack up',added:true,ch:C('Quiet talk','Raise your hand','Stack chair, pack backpack, clean your area','Only to your cubby and back','Help a neighbor finish','We’re ready for dismissal',2)}
 ];
@@ -571,6 +593,7 @@ function slideHTML(b,i){
   const t=b.alt?(curAlt()):get(b.id,'title',b.title);
   let extra='';
   if(b.alt){const a=curAlt();extra=`<div class="row" style="margin:0"><button data-alt="Social Studies" class="${a==='Social Studies'?'on':''}">Social Studies</button><button data-alt="Science" class="${a==='Science'?'on':''}">Science</button></div>`}
+  if(b.extras)extra=`<label class="xsel"><span>Extras</span><select id="xsel"><option value="">None</option><option value="miss">Missing work (${xmiss.reduce((n,s)=>n+s.w.filter(w=>!w.d).length,0)})</option></select></label>`;
   if(b.special){const t=specialFor(new Date()),nx=nextSchoolDay();extra=`<p class="extra">Today: ${esc(t)}<span class="nexts"> · Next school day: ${esc(specialFor(nx))}</span></p><div class="row shift" style="margin:0 0 14px"><span>Rotation off after a day off?</span><button data-shift="-1">◀ Back a day</button><button data-shift="1">Ahead a day ▶</button></div>`}
   const steps=b.steps?get(b.id,'steps',b.steps):null;
   let ag='';
@@ -589,7 +612,7 @@ function slideHTML(b,i){
    <div class="sghead"><p class="when">${b.lab||b.s} \u2013 ${b.e}</p><h2 data-e="title">${esc(t)}</h2></div>
    <div class="sggrid"><div class="sgshot" id="shotBox"></div><div class="sgside">${champs}<div class="done"><h3 data-e="doneTitle">${esc(get(b.id,'doneTitle',b.doneTitle||'Finished? Do these in order'))}</h3><ol data-e="done">${dn.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div></div></div></div></section>`}
   return `<section class="slide" data-i="${i}" aria-label="${esc(b.rail)}"><div class="spine marble" style="background-image:${marbleURL}"></div><div class="page${b.done||b.novel||b.wo?' tight':''}${b.shot?' shotpage':''}${b.agenda?' morn':''}${b.wo?' wo':''}">
-  ${b.agenda?`<div class="dayrow"><p class="when">${b.s} – ${b.e}</p>${extra}</div>`:b.alt?`<div class="dayrow"><p class="when" style="margin:0">${b.lab||b.s} – ${b.e}</p>${extra}</div>`:`<p class="when">${b.wt||(b.e?`${b.lab||b.s} – ${b.e}`:b.s)}</p>
+  ${b.agenda?`<div class="dayrow"><p class="when">${b.s} – ${b.e}</p>${extra}</div>`:b.alt||b.extras?`<div class="dayrow"><p class="when" style="margin:0">${b.lab||b.s} – ${b.e}</p>${extra}</div>`:`<p class="when">${b.wt||(b.e?`${b.lab||b.s} – ${b.e}`:b.s)}</p>
   ${extra}`}
   <h2 ${b.alt?'':'data-e="title"'}>${esc(t)}</h2>
   ${steps?`<ol class="steps" data-e="steps">${steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><div class="row voice"><span>Voice level</span>${vb}</div>`:champs}
@@ -617,6 +640,7 @@ $('#next').onclick=()=>{follow=false;go(cur+1)};
 $('#now').onclick=()=>{follow=true;go(nowIndex().i)};
 rail.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){follow=false;go(+b.dataset.go)}});
 document.addEventListener('keydown',e=>{if(editing||!$('#planner').hidden||e.target.closest('input,select,[contenteditable=true]'))return;const fw=e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ',bk=e.key==='ArrowLeft'||e.key==='PageUp';
+  if(!$('#xpanel').hidden){if(e.key==='Escape'){closeX();e.preventDefault()}return}
   if(!$('#stage').hidden){if(e.key==='Escape'&&!document.fullscreenElement){closeStage();e.preventDefault()}return}
   if(!$('#wop').hidden){if(e.key==='Escape'){$('#wop').hidden=true}else if(fw)woStep(1);else if(bk)woStep(-1);e.preventDefault();return}
   if(e.key===' ')return;
@@ -670,7 +694,7 @@ function tick(){
   else s=`Next: <b>${esc(name(b))}</b> at ${b.lab||b.s} · starts in ${Math.ceil(b.sm-m)} min`;
   $('#status').innerHTML=s;
   /* a playing video or slideshow is never cut off by the schedule moving on */
-  if(follow&&n.i!==cur&&!editing&&$('#stage').hidden)go(n.i);
+  if(follow&&n.i!==cur&&!editing&&$('#stage').hidden&&$('#xpanel').hidden)go(n.i);
   markRail();
 }
 
@@ -937,6 +961,32 @@ deck.addEventListener('click',e=>{const h=e.target.closest('[data-hc]'),x=e.targ
   if(x){const[i,j]=x.dataset.mx.split(',').map(Number);mt.mx=i&&j?[i,j]:null;mtFig();return}
   if(s){const v=s.dataset.mtset;if(v.startsWith('fr')){const R=mt.fr.rows;if(v==='frall')FD.forEach(d=>R.add(d));else if(v==='frreset')mt.fr.off.clear();else if(v==='frlab')mt.fr.lab=!mt.fr.lab;else{const d=+v.slice(3);if(R.has(d)){if(R.size>1)R.delete(d)}else R.add(d)}drawTool();return}if(v==='close')mt.tool='';else if(v==='clear'){mt.hl.clear();mt.mx=null}else{const[k,val]=v.split(':');mt[k]=k==='cg'?+val:val}drawTool()}});
 
+/* Reading extras: a missing-work list that shows only when picked from the slide's Extras menu */
+let xmiss=store.get('missing',[]),xEdit=false;
+const xSave=()=>store.set('missing',xmiss),xp=$('#xpanel');
+const xCount=()=>xmiss.reduce((n,s)=>n+s.w.filter(w=>!w.d).length,0);
+function openX(){xEdit=!xmiss.length;xp.hidden=false;drawX()}
+function closeX(){if(xp.hidden)return;xp.hidden=true;xEdit=false;const s=document.getElementById('xsel');if(s){s.value='';s.options[1].textContent=`Missing work (${xCount()})`}}
+function drawX(){
+  const bar=`<div class="xbar"><h2>Missing work</h2>${xEdit?`<button data-x="add">Add student</button><button data-x="edit" class="on">Done editing</button>`:`<button data-x="edit">Edit list</button>${xmiss.some(s=>s.w.some(w=>w.d))?'<button data-x="clean">Clear turned-in work</button>':''}`}<button data-x="close" class="on">Close ✕</button></div>`;
+  let body;
+  if(xEdit)body=`<p class="xhelp">Type each student’s name and their missing work, one assignment per line. It saves as you type.</p><div class="xedit">${xmiss.map((s,i)=>`<div class="xrow"><input data-xn="${i}" value="${esc(s.n)}" placeholder="Student name" aria-label="Student name"><textarea data-xw="${i}" rows="${Math.max(2,s.w.length)}" placeholder="Missing work, one per line" aria-label="Missing work for ${esc(s.n||'student')}">${esc(s.w.map(w=>w.t).join('\n'))}</textarea><button data-xdel="${i}" aria-label="Delete ${esc(s.n||'student')}">Delete</button></div>`).join('')}</div>${xmiss.length?'':'<p class="xhelp">No students yet. Tap Add student.</p>'}`;
+  else body=xmiss.length?`<p class="xhelp">Tap an assignment when it’s turned in.</p><div class="xgrid">${xmiss.map((s,i)=>`<div class="xcard"><b>${esc(s.n||'Student')}</b><ul>${s.w.map((w,k)=>`<li><button data-xi="${i}:${k}" class="${w.d?'tin':''}" aria-pressed="${!!w.d}">${esc(w.t)}</button></li>`).join('')}</ul>${s.w.length&&s.w.every(w=>w.d)?'<span class="xall">All caught up!</span>':''}</div>`).join('')}</div>`
+   :`<p class="xempty">No missing work right now. Tap <b>Edit list</b> to add students.</p>`;
+  xp.innerHTML=bar+`<div class="xbody">${body}</div>`}
+xp.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.x;
+  if(a==='close'){closeX();return}
+  if(a==='edit'){xEdit=!xEdit;if(!xEdit){xmiss=xmiss.filter(s=>s.n.trim()||s.w.length);xSave()}}
+  if(a==='add'){xmiss.push({n:'',w:[]});xSave();drawX();const ins=xp.querySelectorAll('[data-xn]');ins[ins.length-1].focus();return}
+  if(a==='clean'){xmiss.forEach(s=>s.w=s.w.filter(w=>!w.d));xmiss=xmiss.filter(s=>s.w.length);xSave()}
+  if(b.dataset.xdel){xmiss.splice(+b.dataset.xdel,1);xSave()}
+  if(b.dataset.xi){const[i,k]=b.dataset.xi.split(':').map(Number);xmiss[i].w[k].d=!xmiss[i].w[k].d;xSave()}
+  drawX()});
+xp.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.xn){xmiss[+t.dataset.xn].n=t.value;xSave()}
+  if(t.dataset.xw){const s=xmiss[+t.dataset.xw];const old=new Map(s.w.map(w=>[w.t,w.d]));s.w=t.value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>({t:x,d:!!old.get(x)}));xSave()}});
+deck.addEventListener('change',e=>{if(e.target.id==='xsel'){if(e.target.value==='miss')openX();else closeX()}});
+
 /* planner */
 let pweek=0;
 function weekStart(){const d=planDay();d.setDate(d.getDate()-((d.getDay()+6)%7)+pweek*7);return d}
@@ -1049,7 +1099,7 @@ markTheme();
  size();draw();if(still)setInterval(draw,5000)}
 
 let last=-1;
-function onSlide(){markRail();drawSup();drawWO();drawShot();if(!blocks[cur].facts)stopFlash();drawFacts();if(cur!==last){last=cur;mt.tool='';mt.mx=null;closeStage();drawMedia()}drawTool()}
+function onSlide(){markRail();drawSup();drawWO();drawShot();if(!blocks[cur].facts)stopFlash();drawFacts();if(cur!==last){last=cur;mt.tool='';mt.mx=null;closeX();closeStage();drawMedia()}drawTool()}
 render();
 const start=nowIndex().i;cur=start;requestAnimationFrame(()=>{deck.scrollTo({left:start*deck.clientWidth});onSlide()});
 tick();setInterval(tick,1000);show();
