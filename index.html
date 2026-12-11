@@ -371,6 +371,9 @@ h2{margin:0 0 clamp(12px,2vh,24px);font:900 clamp(38px,5vw,92px)/1.02 Archivo,sa
 .mtbar button{min-height:40px;font-size:15px;padding:0 12px;border-color:currentColor;color:inherit;background:#fff}
 .mtbar button.on{background:#0f2d4a;color:#fff}
 .mtnote{font-size:14px;opacity:.8}
+.mtbar .frc{min-width:44px;padding:0 8px}
+.fp{cursor:pointer}
+.fp:hover rect{stroke-width:4}
 .mtfig{position:relative;min-height:0;display:grid;place-items:center;overflow:hidden}
 .mtfig svg{display:block}
 .hgrid,.mgrid{display:grid;grid-template-columns:repeat(10,1fr);border:3px solid currentColor}
@@ -872,7 +875,8 @@ const MT=[['','None (blank board)'],['nl','Number line'],['ruler','Ruler'],['pro
 const NL=[['0 to 10',{a:0,b:10,st:1}],['0 to 20',{a:0,b:20,st:1}],['0 to 100 by 10s',{a:0,b:100,st:10}],['0 to 1,000 by 100s',{a:0,b:1000,st:100}],['−10 to 10',{a:-10,b:10,st:1}],
  ['0 to 1 in halves',{a:0,b:1,den:2}],['0 to 1 in thirds',{a:0,b:1,den:3}],['0 to 1 in fourths',{a:0,b:1,den:4}],['0 to 1 in fifths',{a:0,b:1,den:5}],['0 to 1 in sixths',{a:0,b:1,den:6}],['0 to 1 in eighths',{a:0,b:1,den:8}],['0 to 1 in tenths',{a:0,b:1,den:10}],['0 to 1 in twelfths',{a:0,b:1,den:12}],
  ['0 to 2 in fourths',{a:0,b:2,den:4}],['0 to 3 in halves',{a:0,b:3,den:2}],['0 to 1 decimals (tenths)',{a:0,b:1,st:.1,dec:1}],['0 to 2 decimals (tenths)',{a:0,b:2,st:.1,dec:1}],['Blank, 10 spaces',{a:0,b:10,st:1,blank:1}],['Blank, 20 spaces',{a:0,b:20,st:1,blank:1}]];
-const mt={tool:'',nl:0,ru:'in',cg:1,pv:'w',hl:new Set(),mx:null};
+const mt={tool:'',nl:0,ru:'in',cg:1,pv:'w',hl:new Set(),mx:null,fr:{rows:new Set([1,2,3,4,5,6,8,10,12]),off:new Set(),lab:true}};
+const FD=[1,2,3,4,5,6,8,10,12],FC=['#fff8d6','#dcecf8','#fde2d8','#e3f2dc','#ece3f6','#fdeccf','#d9f0ee','#f6dfe9','#e6e9f2'];
 const PVW=['Millions','Hundred thousands','Ten thousands','Thousands','Hundreds','Tens','Ones'],PVD=['Thousands','Hundreds','Tens','Ones','•','Tenths','Hundredths','Thousandths'];
 const tx=(x,y,s,fs,w,anc)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${fs.toFixed(1)}" font-weight="${w||600}" text-anchor="${anc||'middle'}" fill="currentColor" font-family="Lexend,sans-serif">${s}</text>`;
 const ln=(x1,y1,x2,y2,sw)=>`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round"/>`;
@@ -898,9 +902,11 @@ function mtSvg(W,H){let g='';
     const zx=four?ox+m*u:ox,zy=four?oy+m*u:oy+s;g+=ln(zx,oy-12,zx,oy+s+(four?12:0),3.5)+ln(zx-(four?12:0),zy,ox+s+12,zy,3.5);
     for(let k=four?-m:0;k<=m;k++){if(!k&&four)continue;if(four&&k%2)continue;g+=tx(zx+k*u,zy+f+6,neg(k),f)+(k?tx(zx-8,zy-k*u+f*.35,neg(k),f,600,'end'):'')}
     g+=tx(ox+s+20,zy+6,'x',f*1.2,700,'start')+tx(zx,oy-18,'y',f*1.2,700)}
-  if(mt.tool==='fbar'){const D=[1,2,3,4,5,6,8,10,12],pad=16,rh=(H-2*pad)/D.length,bw=W-2*pad;
-    D.forEach((d,r)=>{const y=pad+r*rh,w=bw/d,f=Math.max(11,Math.min(rh*.36,w*.32,26));for(let k=0;k<d;k++){g+=`<rect x="${pad+k*w}" y="${y+2}" width="${w}" height="${rh-4}" fill="${r%2?'#eef6fc':'#fff8d6'}" stroke="currentColor" stroke-width="2"/>`;
-      g+=d===1?tx(pad+bw/2,y+rh/2+f*.35,'1 whole',f,700):tx(pad+k*w+w/2,y+rh/2+f*.35,`1/${d}`,f,600)}})}
+  if(mt.tool==='fbar'){const D=FD.filter(d=>mt.fr.rows.has(d)),pad=16,lw=Math.min(110,W*.12),bw=W-2*pad-lw,rh=Math.min((H-2*pad)/D.length,170),top=(H-rh*D.length)/2;
+    D.forEach((d,r)=>{const y=top+r*rh,w=bw/d,f=Math.max(11,Math.min(rh*.34,w*.3,34)),c=FC[FD.indexOf(d)%FC.length];let left=0;
+      for(let k=0;k<d;k++){const off=mt.fr.off.has(d+':'+k);if(!off)left++;const x=pad+k*w;
+        g+=`<g data-fp="${d}:${k}" class="fp${off?' off':''}"><rect x="${x+2}" y="${y+3}" width="${w-4}" height="${rh-6}" rx="6" fill="${off?'#fff':c}" stroke="currentColor" stroke-width="${off?2:2.5}" ${off?'stroke-dasharray="7 6" opacity=".5"':''}/>${mt.fr.lab?(d===1?tx(x+w/2,y+rh/2+f*.35,'1 whole',f,700):tx(x+w/2,y+rh/2+f*.35,`1/${d}`,f,600)):''}</g>`}
+      g+=tx(W-pad-lw/2,y+rh/2+Math.min(rh*.3,30)*.35,d===1?String(left):left===d?'1':left===0?'0':`${left}/${d}`,Math.min(rh*.3,30),800)})}
   if(mt.tool==='grid'){const u=Math.max(28,Math.min(W,H)/16);for(let x=0;x<=W;x+=u)g+=ln(x,0,x,H,1);for(let y=0;y<=H;y+=u)g+=ln(0,y,W,y,1)}
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(MT.find(t=>t[0]===mt.tool)[1])}">${g}</svg>`}
 function mtHtml(W,H){
@@ -915,6 +921,7 @@ function mtBar(){let o='';
   if(mt.tool==='coord')o=`<button data-mtset="cg:1" class="${mt.cg===1?'on':''}">First quadrant</button><button data-mtset="cg:4" class="${mt.cg===4?'on':''}">Four quadrants</button>`;
   if(mt.tool==='pv')o=`<button data-mtset="pv:w" class="${mt.pv==='w'?'on':''}">Whole numbers</button><button data-mtset="pv:d" class="${mt.pv==='d'?'on':''}">Decimals</button>`;
   if(mt.tool==='hund')o=`<span class="mtnote">Tap numbers to highlight</span><button data-mtset="clear">Clear</button>`;
+  if(mt.tool==='fbar')o=`<span class="mtnote">Show</span>${FD.map(d=>`<button data-mtset="fr:${d}" class="frc${mt.fr.rows.has(d)?' on':''}" aria-pressed="${mt.fr.rows.has(d)}">${d===1?'Whole':'1/'+d}</button>`).join('')}<button data-mtset="frall">All</button><button data-mtset="frreset">Put pieces back</button><button data-mtset="frlab">${mt.fr.lab?'Hide labels':'Show labels'}</button><span class="mtnote">Tap a piece to take it away or put it back</span>`;
   if(mt.tool==='mult')o=`<span class="mtnote">Tap a product to trace its row and column</span><button data-mtset="clear">Clear</button>`;
   return o}
 const mtRO=new ResizeObserver(()=>mtFig());
@@ -925,9 +932,10 @@ function drawTool(){const bd=document.getElementById('mboard');const sel=documen
   mtRO.observe(document.getElementById('mtfig'))}
 deck.addEventListener('change',e=>{const t=e.target;if(t.id==='mtool'){mt.tool=t.value;mt.mx=null;drawTool()}else if(t.dataset.mtset==='nl'){mt.nl=+t.value;mtFig()}});
 deck.addEventListener('click',e=>{const h=e.target.closest('[data-hc]'),x=e.target.closest('[data-mx]'),s=e.target.closest('button[data-mtset]');
+  const fp=e.target.closest('[data-fp]');if(fp){const k=fp.dataset.fp;mt.fr.off.has(k)?mt.fr.off.delete(k):mt.fr.off.add(k);mtFig();return}
   if(h){const n=+h.dataset.hc;mt.hl.has(n)?mt.hl.delete(n):mt.hl.add(n);h.classList.toggle('hl');return}
   if(x){const[i,j]=x.dataset.mx.split(',').map(Number);mt.mx=i&&j?[i,j]:null;mtFig();return}
-  if(s){const v=s.dataset.mtset;if(v==='close')mt.tool='';else if(v==='clear'){mt.hl.clear();mt.mx=null}else{const[k,val]=v.split(':');mt[k]=k==='cg'?+val:val}drawTool()}});
+  if(s){const v=s.dataset.mtset;if(v.startsWith('fr')){const R=mt.fr.rows;if(v==='frall')FD.forEach(d=>R.add(d));else if(v==='frreset')mt.fr.off.clear();else if(v==='frlab')mt.fr.lab=!mt.fr.lab;else{const d=+v.slice(3);if(R.has(d)){if(R.size>1)R.delete(d)}else R.add(d)}drawTool();return}if(v==='close')mt.tool='';else if(v==='clear'){mt.hl.clear();mt.mx=null}else{const[k,val]=v.split(':');mt[k]=k==='cg'?+val:val}drawTool()}});
 
 /* planner */
 let pweek=0;
