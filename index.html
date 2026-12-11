@@ -358,6 +358,31 @@ h2{margin:0 0 clamp(12px,2vh,24px);font:900 clamp(38px,5vw,92px)/1.02 Archivo,sa
 .tight .done li{font-size:clamp(15px,min(1.85vw,2.8vh),32px)}
 .tight .cc{padding:clamp(4px,.7vh,6px) 8px}
 .tight .ct{font-size:clamp(12px,min(1vw,2vh),17px)}
+.board{position:relative;color:#0c0c0c}
+.winter .board{color:#0f2d4a}
+.mtools{margin-top:16px;padding-top:12px;border-top:2px solid var(--line)}
+.mtools label{display:block;font-weight:700;font-size:14px;color:var(--mute);margin-bottom:4px}
+.mtools select,.mtbar select{width:100%;min-height:44px;font:700 16px Lexend,sans-serif;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 10px}
+.mtwrap{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;padding:10px 12px 12px clamp(12px,1.6vw,24px)}
+.mtbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;opacity:.55;transition:opacity .2s}
+.mtbar:hover,.mtbar:focus-within{opacity:1}
+.mtbar b{font:900 18px Archivo,sans-serif;margin-right:4px}
+.mtbar select{width:auto;min-height:40px;font-size:15px;border-color:currentColor;color:inherit;background:#fff}
+.mtbar button{min-height:40px;font-size:15px;padding:0 12px;border-color:currentColor;color:inherit;background:#fff}
+.mtbar button.on{background:#0f2d4a;color:#fff}
+.mtnote{font-size:14px;opacity:.8}
+.mtfig{position:relative;min-height:0;display:grid;place-items:center;overflow:hidden}
+.mtfig svg{display:block}
+.hgrid,.mgrid{display:grid;grid-template-columns:repeat(10,1fr);border:3px solid currentColor}
+.mgrid{grid-template-columns:repeat(13,1fr)}
+.hgrid button,.mgrid button{min-height:0;padding:0;border:1px solid currentColor;border-radius:0;background:#fff;color:inherit;font:600 1em Lexend,sans-serif}
+.mgrid button.hd{background:#e9f1f8;font-weight:900}
+.hgrid button.hl,.mgrid button.hl{background:#ffe27a}
+.mgrid button.pick{background:#0f2d4a;color:#fff}
+.pvt{width:100%;height:100%;border-collapse:collapse;table-layout:fixed;font-family:Lexend,sans-serif}
+.pvt th{border:3px solid currentColor;background:#e9f1f8;padding:8px 3px;font-size:clamp(10px,.85vw,17px);line-height:1.15;height:1%}
+.pvt td{border:3px solid currentColor;background:#fff}
+.pvt .dot{width:4%;border-left:0;border-right:0;background:#fff;text-align:center;font-size:40px;font-weight:900}
 .rail{display:flex;overflow-x:auto;overflow-y:hidden;min-height:60px;border-top:3px solid var(--ink)}
 .rail button{flex:1 0 auto;border:0;border-right:2px solid var(--line);border-radius:0;min-height:58px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:6px 14px;font-weight:500;font-size:14px;line-height:1.2}
 .rail button b{font-weight:700;font-size:15px;white-space:nowrap}
@@ -553,7 +578,7 @@ function slideHTML(b,i){
   const vb=`<div class="vchips">${VOICE.map((n,k)=>`<button data-v="${k}" class="${k===v?'on':''}" aria-pressed="${k===v}" title="${n}">${k===v?esc(n):k}</button>`).join('')}</div>`;
   if(b.work){const exp=get(b.id,'exp',b.exp);
    return `<section class="slide" data-i="${i}" aria-label="${esc(b.rail)}"><div class="spine marble" style="background-image:${marbleURL}"></div><div class="page work blank">
-   <aside class="wside"><p class="when">${b.lab||b.s} \u2013 ${b.e}</p><h2 data-e="title">${esc(t)}</h2><h3>Expectations</h3><span class="wvl">Voice level</span>${vb}<ul class="wexp" data-e="exp">${exp.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></aside><div class="board" aria-hidden="true"></div></div></section>`}
+   <aside class="wside"><p class="when">${b.lab||b.s} \u2013 ${b.e}</p><h2 data-e="title">${esc(t)}</h2><h3>Expectations</h3><span class="wvl">Voice level</span>${vb}<ul class="wexp" data-e="exp">${exp.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="mtools"><label for="mtool">Math tools</label><select id="mtool">${MT.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></div></aside><div class="board" id="mboard"></div></div></section>`}
   const CH=[['c','Conversation'],['h','Help'],['a','Activity'],['m','Movement'],['p','Participation'],['s','Success']];
   const champs=ch?`<div class="champs${b.wo?' wochamps':''}">${CH.map(([k,w])=>`<div class="cc"><b class="cl">${w[0]}</b><div><span class="cw">${w}</span>${k==='c'?vb:''}<span class="ct" data-e="ch" data-k="${k}">${esc(ch[k])}</span></div></div>`).join('')}</div>`:'';
   if(b.shot){const dn=get(b.id,'done',b.done);
@@ -842,6 +867,68 @@ document.addEventListener('click',async e=>{const w=e.target.closest('[data-shot
 document.addEventListener('change',e=>{if(e.target.matches('[data-shotfile]')&&e.target.files[0]){shotSave(e.target.files[0]);e.target.value=''}});
 document.addEventListener('paste',e=>{if(!blocks[cur].shot||e.target.closest('input,textarea,[contenteditable=true]'))return;const it=[...(e.clipboardData?.items||[])].find(x=>x.type.startsWith('image/'));if(it){e.preventDefault();shotSave(it.getAsFile())}});
 
+/* math tools on the Math Work board: shown only when picked, cleared on Close or leaving the slide */
+const MT=[['','None (blank board)'],['nl','Number line'],['ruler','Ruler'],['prot','Protractor'],['hund','Hundreds chart'],['mult','Multiplication chart'],['pv','Place value chart'],['coord','Coordinate grid'],['fbar','Fraction bars'],['grid','Graph paper']];
+const NL=[['0 to 10',{a:0,b:10,st:1}],['0 to 20',{a:0,b:20,st:1}],['0 to 100 by 10s',{a:0,b:100,st:10}],['0 to 1,000 by 100s',{a:0,b:1000,st:100}],['−10 to 10',{a:-10,b:10,st:1}],
+ ['0 to 1 in halves',{a:0,b:1,den:2}],['0 to 1 in thirds',{a:0,b:1,den:3}],['0 to 1 in fourths',{a:0,b:1,den:4}],['0 to 1 in fifths',{a:0,b:1,den:5}],['0 to 1 in sixths',{a:0,b:1,den:6}],['0 to 1 in eighths',{a:0,b:1,den:8}],['0 to 1 in tenths',{a:0,b:1,den:10}],['0 to 1 in twelfths',{a:0,b:1,den:12}],
+ ['0 to 2 in fourths',{a:0,b:2,den:4}],['0 to 3 in halves',{a:0,b:3,den:2}],['0 to 1 decimals (tenths)',{a:0,b:1,st:.1,dec:1}],['0 to 2 decimals (tenths)',{a:0,b:2,st:.1,dec:1}],['Blank, 10 spaces',{a:0,b:10,st:1,blank:1}],['Blank, 20 spaces',{a:0,b:20,st:1,blank:1}]];
+const mt={tool:'',nl:0,ru:'in',cg:1,pv:'w',hl:new Set(),mx:null};
+const PVW=['Millions','Hundred thousands','Ten thousands','Thousands','Hundreds','Tens','Ones'],PVD=['Thousands','Hundreds','Tens','Ones','•','Tenths','Hundredths','Thousandths'];
+const tx=(x,y,s,fs,w,anc)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${fs.toFixed(1)}" font-weight="${w||600}" text-anchor="${anc||'middle'}" fill="currentColor" font-family="Lexend,sans-serif">${s}</text>`;
+const ln=(x1,y1,x2,y2,sw)=>`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round"/>`;
+const neg=v=>String(+v.toFixed(6)).replace('-','−');
+function mtSvg(W,H){let g='';
+  if(mt.tool==='nl'){const p=NL[mt.nl][1],st=p.den?1/p.den:p.st,n=Math.round((p.b-p.a)/st),pad=Math.max(48,W*.06),y=H*.42,sp=(W-2*pad)/n,fs=Math.max(14,Math.min(42,sp*(p.den?.5:.55),H*.1));
+    g+=ln(pad-30,y,W-pad+30,y,4)+`<path d="M${pad-44} ${y}l16 -10v20zM${W-pad+44} ${y}l-16 -10v20z" fill="currentColor"/>`;
+    for(let k=0;k<=n;k++){const x=pad+k*sp,v=p.a+k*st;g+=ln(x,y-18,x,y+18,3);if(p.blank)continue;
+      if(p.den&&k%p.den!==0){const f=fs*.8;g+=tx(x,y+22+f,String(k),f)+ln(x-f*.55,y+30+f,x+f*.55,y+30+f,2)+tx(x,y+34+2*f,String(p.den),f)}
+      else g+=tx(x,y+26+fs,p.dec?v.toFixed(1):neg(v),fs)}}
+  if(mt.tool==='ruler'){const cm=mt.ru==='cm',N=cm?30:12,sub=cm?10:8,pad=Math.max(30,W*.04),rh=Math.min(H*.45,190),y=(H-rh)/2,u=(W-2*pad-64)/N,x0=pad+32;
+    g+=`<rect x="${pad}" y="${y}" width="${W-2*pad}" height="${rh}" rx="10" fill="#fff8d6" stroke="currentColor" stroke-width="3"/>`;
+    for(let k=0;k<=N*sub;k++){const x=x0+k*u/sub,L=k%sub===0?.5:cm?(k%5===0?.32:.18):(k%4===0?.36:k%2===0?.26:.16);g+=ln(x,y,x,y+rh*L,k%sub===0?2.5:1.5);
+      if(k%sub===0&&k)g+=tx(x,y+rh*.5+Math.min(30,u*.5)+6,String(k/sub),Math.min(30,u*.5),700)}
+    g+=tx(W-pad-14,y+rh-14,cm?'cm':'inches',Math.min(22,rh*.14),600,'end')}
+  if(mt.tool==='prot'){const r=Math.min(W/2-30,H-70),cx=W/2,cy=(H+r)/2+10;
+    g+=`<path d="M${cx-r} ${cy}A${r} ${r} 0 0 1 ${cx+r} ${cy}Z" fill="#eef6fc" stroke="currentColor" stroke-width="3"/>`+ln(cx-r,cy,cx+r,cy,3);
+    for(let d=0;d<=180;d++){const a=d*Math.PI/180,c=Math.cos(a),s=Math.sin(a),L=d%10===0?r*.1:d%5===0?r*.065:r*.035;g+=ln(cx+c*r,cy-s*r,cx+c*(r-L),cy-s*(r-L),d%10===0?2.2:1.2);
+      if(d%10===0){const f=Math.max(11,r*.055),o=r-L-f*.9,i=o-f*1.3;g+=tx(cx+c*o,cy-s*o+f*.35,String(d),f,700)+tx(cx+c*i,cy-s*i+f*.35,String(180-d),f*.8,500)}}
+    g+=`<circle cx="${cx}" cy="${cy}" r="6" fill="currentColor"/>`+ln(cx,cy,cx,cy-r*.2,2)}
+  if(mt.tool==='coord'){const four=mt.cg===4,m=10,cells=four?2*m:m,pad=42,s=Math.min(W,H)-2*pad,u=s/cells,ox=(W-s)/2,oy=(H-s)/2,f=Math.max(11,Math.min(20,u*.55));
+    for(let k=0;k<=cells;k++){g+=ln(ox+k*u,oy,ox+k*u,oy+s,1)+ln(ox,oy+k*u,ox+s,oy+k*u,1)}
+    const zx=four?ox+m*u:ox,zy=four?oy+m*u:oy+s;g+=ln(zx,oy-12,zx,oy+s+(four?12:0),3.5)+ln(zx-(four?12:0),zy,ox+s+12,zy,3.5);
+    for(let k=four?-m:0;k<=m;k++){if(!k&&four)continue;if(four&&k%2)continue;g+=tx(zx+k*u,zy+f+6,neg(k),f)+(k?tx(zx-8,zy-k*u+f*.35,neg(k),f,600,'end'):'')}
+    g+=tx(ox+s+20,zy+6,'x',f*1.2,700,'start')+tx(zx,oy-18,'y',f*1.2,700)}
+  if(mt.tool==='fbar'){const D=[1,2,3,4,5,6,8,10,12],pad=16,rh=(H-2*pad)/D.length,bw=W-2*pad;
+    D.forEach((d,r)=>{const y=pad+r*rh,w=bw/d,f=Math.max(11,Math.min(rh*.36,w*.32,26));for(let k=0;k<d;k++){g+=`<rect x="${pad+k*w}" y="${y+2}" width="${w}" height="${rh-4}" fill="${r%2?'#eef6fc':'#fff8d6'}" stroke="currentColor" stroke-width="2"/>`;
+      g+=d===1?tx(pad+bw/2,y+rh/2+f*.35,'1 whole',f,700):tx(pad+k*w+w/2,y+rh/2+f*.35,`1/${d}`,f,600)}})}
+  if(mt.tool==='grid'){const u=Math.max(28,Math.min(W,H)/16);for(let x=0;x<=W;x+=u)g+=ln(x,0,x,H,1);for(let y=0;y<=H;y+=u)g+=ln(0,y,W,y,1)}
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(MT.find(t=>t[0]===mt.tool)[1])}">${g}</svg>`}
+function mtHtml(W,H){
+  if(mt.tool==='hund'){const s=Math.floor(Math.min(W,H)/10);return `<div class="hgrid" style="width:${s*10}px;height:${s*10}px;font-size:${Math.round(s*.4)}px">${Array.from({length:100},(_,k)=>`<button data-hc="${k+1}" class="${mt.hl.has(k+1)?'hl':''}">${k+1}</button>`).join('')}</div>`}
+  if(mt.tool==='mult'){const s=Math.floor(Math.min(W,H)/13),[r,c]=mt.mx||[0,0];let h='';for(let i=0;i<=12;i++)for(let j=0;j<=12;j++){const hd=!i||!j,on=mt.mx&&((i===r&&j<=c)||(j===c&&i<=r));h+=`<button data-mx="${i},${j}" class="${hd?'hd':''}${on?' hl':''}${mt.mx&&i===r&&j===c?' pick':''}">${!i&&!j?'×':!i?j:!j?i:i*j}</button>`}
+    return `<div class="mgrid" style="width:${s*13}px;height:${s*13}px;font-size:${Math.round(s*.38)}px">${h}</div>`}
+  if(mt.tool==='pv'){const C=mt.pv==='w'?PVW:PVD;return `<table class="pvt"><thead><tr>${C.map(c=>`<th class="${c==='•'?'dot':''}">${c}</th>`).join('')}</tr></thead><tbody>${[0,1,2].map(()=>`<tr>${C.map(c=>`<td class="${c==='•'?'dot':''}">${c==='•'?'•':''}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+  return mtSvg(W,H)}
+function mtBar(){let o='';
+  if(mt.tool==='nl')o=`<select data-mtset="nl" aria-label="Number line">${NL.map(([l],k)=>`<option value="${k}" ${k===mt.nl?'selected':''}>${l}</option>`).join('')}</select>`;
+  if(mt.tool==='ruler')o=`<button data-mtset="ru:in" class="${mt.ru==='in'?'on':''}">Inches</button><button data-mtset="ru:cm" class="${mt.ru==='cm'?'on':''}">Centimeters</button>`;
+  if(mt.tool==='coord')o=`<button data-mtset="cg:1" class="${mt.cg===1?'on':''}">First quadrant</button><button data-mtset="cg:4" class="${mt.cg===4?'on':''}">Four quadrants</button>`;
+  if(mt.tool==='pv')o=`<button data-mtset="pv:w" class="${mt.pv==='w'?'on':''}">Whole numbers</button><button data-mtset="pv:d" class="${mt.pv==='d'?'on':''}">Decimals</button>`;
+  if(mt.tool==='hund')o=`<span class="mtnote">Tap numbers to highlight</span><button data-mtset="clear">Clear</button>`;
+  if(mt.tool==='mult')o=`<span class="mtnote">Tap a product to trace its row and column</span><button data-mtset="clear">Clear</button>`;
+  return o}
+const mtRO=new ResizeObserver(()=>mtFig());
+function mtFig(){const f=document.getElementById('mtfig');if(!f||!mt.tool)return;const W=f.clientWidth,H=f.clientHeight;if(W<20||H<20)return;f.innerHTML=mtHtml(W,H)}
+function drawTool(){const bd=document.getElementById('mboard');const sel=document.getElementById('mtool');if(sel)sel.value=mt.tool;if(!bd)return;mtRO.disconnect();
+  if(!mt.tool){bd.innerHTML='';return}
+  bd.innerHTML=`<div class="mtwrap"><div class="mtbar"><b>${esc(MT.find(t=>t[0]===mt.tool)[1])}</b>${mtBar()}<button data-mtset="close" class="on">Close ✕</button></div><div class="mtfig" id="mtfig"></div></div>`;
+  mtRO.observe(document.getElementById('mtfig'))}
+deck.addEventListener('change',e=>{const t=e.target;if(t.id==='mtool'){mt.tool=t.value;mt.mx=null;drawTool()}else if(t.dataset.mtset==='nl'){mt.nl=+t.value;mtFig()}});
+deck.addEventListener('click',e=>{const h=e.target.closest('[data-hc]'),x=e.target.closest('[data-mx]'),s=e.target.closest('button[data-mtset]');
+  if(h){const n=+h.dataset.hc;mt.hl.has(n)?mt.hl.delete(n):mt.hl.add(n);h.classList.toggle('hl');return}
+  if(x){const[i,j]=x.dataset.mx.split(',').map(Number);mt.mx=i&&j?[i,j]:null;mtFig();return}
+  if(s){const v=s.dataset.mtset;if(v==='close')mt.tool='';else if(v==='clear'){mt.hl.clear();mt.mx=null}else{const[k,val]=v.split(':');mt[k]=k==='cg'?+val:val}drawTool()}});
+
 /* planner */
 let pweek=0;
 function weekStart(){const d=planDay();d.setDate(d.getDate()-((d.getDay()+6)%7)+pweek*7);return d}
@@ -954,7 +1041,7 @@ markTheme();
  size();draw();if(still)setInterval(draw,5000)}
 
 let last=-1;
-function onSlide(){markRail();drawSup();drawWO();drawShot();if(!blocks[cur].facts)stopFlash();drawFacts();if(cur!==last){last=cur;closeStage();drawMedia()}}
+function onSlide(){markRail();drawSup();drawWO();drawShot();if(!blocks[cur].facts)stopFlash();drawFacts();if(cur!==last){last=cur;mt.tool='';mt.mx=null;closeStage();drawMedia()}drawTool()}
 render();
 const start=nowIndex().i;cur=start;requestAnimationFrame(()=>{deck.scrollTo({left:start*deck.clientWidth});onSlide()});
 tick();setInterval(tick,1000);show();
